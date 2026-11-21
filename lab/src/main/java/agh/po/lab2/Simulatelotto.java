@@ -1,4 +1,4 @@
-package main.java.agh.po.lab2;
+/*package agh.po.lab2;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -41,5 +41,52 @@ public class Simulatelotto {
 
 
 
+    }
+}*/
+package agh.po.lab2;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Random;
+
+ public class Simulatelotto {
+    public static void main(String[] args) {
+        ArrayList<Integer> moje = new ArrayList<>();
+        for (String arg : args) {
+            moje.add(Integer.parseInt(arg));
+        }
+
+        if (moje.isEmpty()) {
+            System.out.println("Podaj 6 liczb jako argumenty programu.");
+            return;
+        }
+
+        Collections.sort(moje);
+
+        Random random = new Random();
+        long licznik = 0;
+        long start = System.currentTimeMillis();
+
+        while (true) {
+            licznik++;
+            ArrayList<Integer> wylosowane = new ArrayList<>();
+
+            while (wylosowane.size() < 6) {
+                int liczba = random.nextInt(49) + 1;
+                if (!wylosowane.contains(liczba)) {
+                    wylosowane.add(liczba);
+                }
+            }
+
+            Collections.sort(wylosowane);
+            if (wylosowane.equals(moje)) {
+                break;
+            }
+        }
+
+        long koniec = System.currentTimeMillis();
+        long czastrwania = koniec - start;
+        System.out.println("Liczba losowań: " + licznik);
+        System.out.println("Czas trwania (ms): " + czastrwania);
     }
 }
