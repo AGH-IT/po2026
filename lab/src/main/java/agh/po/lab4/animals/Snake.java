@@ -1,4 +1,4 @@
-package lab4.animals;
+package agh.po.lab4.animals;
 
 public class Snake extends Animal {//dziedziczy przejmuje wszystkie pola i metody z animal
     public Snake(String name) {

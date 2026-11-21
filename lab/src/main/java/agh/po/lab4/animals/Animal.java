@@ -1,4 +1,4 @@
-package lab4.animals;
+package agh.po.lab4.animals;
 
 public abstract class Animal {
         protected String name; //(protected)pole widoczne w kazdej klasie

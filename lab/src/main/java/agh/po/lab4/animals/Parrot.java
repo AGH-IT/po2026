@@ -1,4 +1,4 @@
-package lab4.animals;
+package agh.po.lab4.animals;
 
 public class Parrot extends Animal {
     public Parrot(String name) {
