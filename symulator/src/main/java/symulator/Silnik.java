@@ -15,6 +15,7 @@ public class Silnik extends Komponent {
     public void zatrzymaj() {
         this.obroty = 0;
     }
+
     public void zwiększObroty() {
         if (obroty > 0 && obroty + 500 <= maxObroty) {
             obroty += 500;
