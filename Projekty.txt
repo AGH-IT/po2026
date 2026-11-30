@@ -114,3 +114,6 @@ Kamil Gawęda, Jakub Czupryna
 
 52) Symulator Lotniska Kraków - Balice
 Wojciech Młynarczyk, Wojciech Trzyna
+
+53) System zarządzania asortymentem sklepu odzieżowego - oferta produktów (kategorie, ceny), sala sprzedaży (sprzedaż produktów, ilość sztuk na sali, wysyłanie requestów na magazyn), stan magazynowy (lokalizacja towaru, uzupełnianie towaru na sklepie, restock magazynu).
+Jakub Gut, Szymon Mordziński
