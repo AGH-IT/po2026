@@ -4,7 +4,8 @@ public class Skrzyniabiegow extends Komponent {
   private  int aktualnybieg;
   private int iloscbiegow;
   public Skrzyniabiegow(String producent,String model){
-      this.iloscbiegow = iloscbiegow:
+      super(producent, model);
+      this.iloscbiegow = 6;
       this.aktualnybieg = 0;
   }
 }
