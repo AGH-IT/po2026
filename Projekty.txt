@@ -57,7 +57,7 @@ Kategoria C: Gry i rozrywka (najciekawsze na diagramy sekwencji)
 23) Gra Logiczna typu Sokoban (edytor + silnik): Plansza z przeszkodami, pchanie skrzyń na cele, walidacja rozwiązywalności poziomu i edytor poziomów.
 
 24) System Rozgrywek Turniejowych z Rankingiem ELO: Rejestracja meczów, aktualizacja rankingu graczy po każdym wyniku i generowanie drabinki na kolejną rundę.
-
+Jakub Bagienko, Mateusz Bożek
 25) Gra Strategiczna 4X (uproszczona, tekstowa): Eksploracja mapy heksagonalnej, rozbudowa osad, drzewko technologii i podstawowe starcia jednostek.
 Kamil Pałka, Aleksander Nowakowski
 26) Silnik Przygodówki Tekstowej (Interactive Fiction Engine): Parser komend, stan świata, ekwipunek gracza i wczytywanie scenariuszy z plików konfiguracyjnych.
