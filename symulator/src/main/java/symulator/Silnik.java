@@ -18,12 +18,12 @@ public class Silnik extends Komponent {
 
     public void zwiększObroty() {
         if (obroty > 0 && obroty + 500 <= maxObroty) {
-            obroty += 500;
+            obroty += 100;
         }
     }
     public void zmniejszObroty() {
         if (obroty - 500 >= 800) {
-            obroty -= 500;
+            obroty -= 100;
         }
     }
     public int getObroty() {

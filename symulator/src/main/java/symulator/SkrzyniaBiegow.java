@@ -13,14 +13,20 @@ public class SkrzyniaBiegow extends Komponent {
         this.aktualnePrzelozenie = 0.0;
         this.sprzeglo = sprzeglo;
     }
-    public void zwiększBieg() {
+    public void zwiększBieg() throws Exception {
+        if (!sprzeglo.isStanSprzęgła()) {
+            throw new Exception("nie można zmienić biegu bez sprzegla");
+        }
         if (aktualnyBieg < iloscBiegow) {
             aktualnyBieg++;
             aktualnePrzelozenie = obliczPrzelozenie(aktualnyBieg);
         }
     }
-    public void zmniejszBieg() {
-        if (aktualnyBieg > 0) {
+    public void zmniejszBieg() throws Exception {
+        if (!sprzeglo.isStanSprzęgła()){
+            throw new Exception("Nie można zmienić biegu bez wciśniętego sprzęgła!");
+        }
+        if (aktualnyBieg >0) {
             aktualnyBieg--;
             aktualnePrzelozenie = obliczPrzelozenie(aktualnyBieg);
         }

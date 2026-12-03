@@ -1,49 +1,74 @@
 package symulator;
 
-public class Samochod {
-    private boolean stanWlaczenia;
-    private String nrRejest;
+public class Samochod extends Thread {
+    private boolean stanWlaczenia ;
+    private String NrSamochodu;
     private String model;
     private double predkoscMax;
-
-    private Silnik silnik;
+    private Silnik silnik ;
     private SkrzyniaBiegow skrzynia;
     private Sprzeglo sprzeglo;
-    private Pozycja aktualnaPozycja;
+    private Pozycja  aktualnaPozycja;
+    private Pozycja cel ;
 
+    private static final double STALA_A = 0.01;
     public Samochod() {
         this.aktualnaPozycja = new Pozycja();
+        start();
     }
-
-    public Samochod(String nrRejest, String model, double predkoscMax,
+    public Samochod(String NrSamochodu, String model,double predkoscMax,
                     Silnik silnik, SkrzyniaBiegow skrzynia, Sprzeglo sprzeglo, Pozycja aktualnaPozycja) {
-        this.nrRejest = nrRejest;
+        this.NrSamochodu = NrSamochodu;
         this.model = model;
         this.predkoscMax = predkoscMax;
         this.silnik = silnik;
         this.skrzynia = skrzynia;
         this.sprzeglo = sprzeglo;
         this.aktualnaPozycja = aktualnaPozycja != null ? aktualnaPozycja : new Pozycja();
+        start();
     }
 
     public void wlacz() {
-        stanWlaczenia = true;
+        stanWlaczenia =true;
         if (silnik != null) {
             silnik.uruchom();
         }
     }
-
     public void wylacz() {
         stanWlaczenia = false;
         if (silnik != null) {
             silnik.zatrzymaj();
         }
         if (skrzynia != null) {
-            skrzynia.zerujBieg(); // lub metoda zerująca aktualny bieg w SkrzyniaBiegow
+            skrzynia.zerujBieg();
         }
     }
+    public void jedzDo(Pozycja nowaPozycja) {
+        this.cel = nowaPozycja;
+    }
 
+    public double getPredkosc() {
+        if (!stanWlaczenia || silnik == null || skrzynia == null) {
+            return 0.0;
+        }
+        double v = silnik.getObroty() * skrzynia.getAktPrzelozenie() * STALA_A;
+        return Math.min(Math.max(v, 0.0), predkoscMax > 0.0 ? predkoscMax : v);
+    }
     public Pozycja getAktPozycja() {
         return aktualnaPozycja;
+    }
+    @Override
+    public void run() {
+        double deltat = 0.1;
+        while (true) {
+            if (cel != null) {
+                aktualnaPozycja.przemiesc(deltat, getPredkosc(), cel);
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
     }
 }

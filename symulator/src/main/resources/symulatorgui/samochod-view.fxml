@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            style="-fx-background-color: #B8DCFA;">
+    <left>
+        <VBox spacing="12" prefWidth="300">
+            <padding>
+                <Insets top="14" right="14" bottom="14" left="14"/>
+            </padding>
+
+            <VBox spacing="12"
+                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #93C5FD; -fx-border-radius: 10; -fx-padding: 14;">
+
+                <Label text="Samochód"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+
+                <GridPane hgap="10" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="115" prefWidth="115"/>
+                        <ColumnConstraints hgrow="ALWAYS" prefWidth="140"/>
+                    </columnConstraints>
+
+                    <Label text="Model" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                           style="-fx-text-fill: #334155; -fx-font-weight: bold;"/>
+                    <TextField fx:id="modelTextField" promptText="np. Audi A4"
+                               GridPane.rowIndex="0" GridPane.columnIndex="1"
+                               style="-fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+
+                    <Label text="Nr rejestracyjny" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                           style="-fx-text-fill: #334155; -fx-font-weight: bold;"/>
+                    <TextField fx:id="nrRejTextField" promptText="np. KR 12345"
+                               GridPane.rowIndex="1" GridPane.columnIndex="1"
+                               style="-fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+
+                    <Label text="Waga [kg]" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                           style="-fx-text-fill: #334155; -fx-font-weight: bold;"/>
+                    <TextField fx:id="wagaTextField" promptText="np. 1450"
+                               GridPane.rowIndex="2" GridPane.columnIndex="1"
+                               style="-fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+
+                    <Label text="Prędkość" GridPane.rowIndex="3" GridPane.columnIndex="0"
+                           style="-fx-text-fill: #334155; -fx-font-weight: bold;"/>
+                    <TextField fx:id="predkoscTextField" promptText="np. 0.0"
+                               GridPane.rowIndex="3" GridPane.columnIndex="1"
+                               style="-fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+                </GridPane>
+
+                <HBox spacing="10">
+                    <Button fx:id="wlaczButton" text="Włącz" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            style="-fx-background-color: #2563EB; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 12;"/>
+                    <Button fx:id="wylaczButton" text="Wyłącz" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            style="-fx-background-color: #E2E8F0; -fx-text-fill: #1E293B; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 12;"/>
+                </HBox>
+
+            </VBox>
+        </VBox>
+    </left>
+</BorderPane>
