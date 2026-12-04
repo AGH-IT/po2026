@@ -1,0 +1,46 @@
+
+# Maven
+target/
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Visual Studio Code
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# Application runtime data
+/logs/
+/data/
+/exports/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local.properties
+secrets/
+*.jks
+*.p12
