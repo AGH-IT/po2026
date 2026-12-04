@@ -1,0 +1,41 @@
+@startuml
+title ARP – ustalanie adresu MAC następnego skoku
+hide footbox
+skinparam shadowing false
+
+participant "Nadawca (host lub router)" as Nadawca
+participant "Pamięć ARP nadawcy" as Pamiec
+participant "SilnikSymulacji" as Silnik
+participant "Przełącznik" as Switch
+participant "Właściciel adresu IPv4" as Cel
+
+Nadawca -> Pamiec : znajdzMAC(IPv4 następnego skoku)
+Pamiec --> Nadawca : adres MAC albo brak wpisu
+
+alt Wpis jest w pamięci ARP
+    Nadawca -> Nadawca : użyj MAC w przygotowywanej ramce
+else Brak wpisu
+    Nadawca -> Nadawca : wstrzymaj wysłanie pakietu
+    Nadawca -> Silnik : zaplanuj rozgłoszenie zapytania ARP
+    Silnik -> Switch : dostarcz ramkę rozgłoszeniową ARP
+    Switch -> Silnik : przekaż zapytanie na pozostałe aktywne porty
+    Silnik -> Cel : dostarcz zapytanie do segmentu docelowego
+
+    alt Odpowiedź dotarła w czasie oczekiwania
+        Cel -> Silnik : wyślij odpowiedź ARP na MAC nadawcy
+        Silnik -> Switch : dostarcz odpowiedź ARP
+        Switch -> Silnik : przekaż ramkę w kierunku nadawcy
+        Silnik -> Nadawca : dostarcz odpowiedź ARP
+        Nadawca -> Pamiec : zapisz(IPv4 następnego skoku, MAC)
+        Nadawca -> Nadawca : przygotuj ramkę z ustalonym MAC
+    else Brak odpowiedzi w czasie oczekiwania
+        Silnik -> Nadawca : obsłuż upływ czasu oczekiwania
+        Nadawca --> Silnik : zgłoś niepowodzenie transmisji
+    end
+end
+
+note over Nadawca, Cel
+    ARP działa w obrębie lokalnego segmentu.
+    Dla celu poza podsiecią szukamy MAC następnego skoku.
+end note
+@enduml

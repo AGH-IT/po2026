@@ -1,0 +1,128 @@
+
+@startuml
+
+left to right direction
+
+skinparam shadowing false
+skinparam nodesep 25
+skinparam ranksep 40
+
+skinparam usecase {
+    BackgroundColor #FFF9DC
+    BorderColor #A34D60
+    FontColor #333333
+}
+
+skinparam ArrowColor #A34D60
+skinparam PackageBorderColor #64748B
+skinparam PackageBackgroundColor #FFFFFF
+
+actor "Użytkownik" as User
+
+package "Symulator sieci komputerowej" {
+
+    package "Zarządzanie urządzeniami" {
+
+        usecase "Dodaj urządzenie" as UC_AddDevice
+        usecase "Zmień nazwę" as UC_RenameDevice
+        usecase "Usuń urządzenie" as UC_RemoveDevice
+        usecase "Przemieść urządzenie" as UC_MoveDevice
+        usecase "Włącz / wyłącz urządzenie" as UC_ToggleDevice
+
+        usecase "Wybierz typ urządzenia" as UC_SelectType
+        usecase "Zmień domyślną liczbę portów" as UC_PortCount
+
+        User --> UC_AddDevice
+        User --> UC_RenameDevice
+        User --> UC_RemoveDevice
+        User --> UC_MoveDevice
+        User --> UC_ToggleDevice
+
+        UC_AddDevice .> UC_SelectType : <<include>>
+        UC_PortCount .> UC_AddDevice : <<extend>>
+    }
+
+    package "Zarządzanie łączami" {
+
+        usecase "Utwórz łącze" as UC_AddLink
+        usecase "Usuń łącze" as UC_RemoveLink
+        usecase "Konfiguruj łącze" as UC_ConfigLink
+        usecase "Włącz / wyłącz łącze" as UC_ToggleLink
+
+        usecase "Wybierz porty urządzeń" as UC_SelectPorts
+        usecase "Zmień sposób\nustalania kosztu" as UC_ChangeCost
+
+        User --> UC_AddLink
+        User --> UC_RemoveLink
+        User --> UC_ConfigLink
+        User --> UC_ToggleLink
+
+        UC_AddLink .> UC_SelectPorts : <<include>>
+        UC_ChangeCost .> UC_ConfigLink : <<extend>>
+    }
+
+    package "Konfiguracja urządzeń" {
+
+        usecase "Konfiguruj adresację IPv4" as UC_ConfigIP
+        usecase "Ustaw bramę domyślną" as UC_ConfigGateway
+        usecase "Włącz / wyłącz interfejs" as UC_ToggleInterface
+
+        User --> UC_ConfigIP
+        User --> UC_ConfigGateway
+        User --> UC_ToggleInterface
+
+        note right of UC_ConfigIP
+            Konfiguracja przez GUI lub CLI
+            po wybraniu urządzenia.
+        end note
+    }
+
+    package "Przesyłanie pakietów" {
+        usecase "Wyślij pakiet" as UC_SendPacket
+        usecase "Określ parametry pakietu" as UC_PacketParams
+        usecase "Obserwuj przepływ pakietu" as UC_TrackPacket
+        usecase "Sprawdź wynik transmisji" as UC_TransmissionResult
+
+        User --> UC_SendPacket
+        User --> UC_TrackPacket
+        User --> UC_TransmissionResult
+
+        UC_SendPacket .> UC_PacketParams : <<include>>
+    }
+
+    package "Sterowanie symulacją" {
+        usecase "Wybierz tryb symulacji" as UC_SelectMode
+        usecase "Uruchom lub wznów symulację" as UC_RunSimulation
+        usecase "Wstrzymaj symulację" as UC_PauseSimulation
+        usecase "Wykonaj następny krok" as UC_StepSimulation
+
+        User --> UC_SelectMode
+        User --> UC_RunSimulation
+        User --> UC_PauseSimulation
+        User --> UC_StepSimulation
+
+        note right of UC_SelectMode
+            Tryb automatyczny lub krokowy.
+        end note
+    }
+
+    package "Diagnostyka sieci" {
+        usecase "Sprawdź stan urządzeń i łączy" as UC_InspectNetwork
+        usecase "Wyświetl tablicę routingu" as UC_ViewRoutes
+        usecase "Przejrzyj zdarzenia symulacji" as UC_ViewEvents
+
+        User --> UC_InspectNetwork
+        User --> UC_ViewRoutes
+        User --> UC_ViewEvents
+    }
+
+    package "Zapis i odczyt topologii" {
+        usecase "Zapisz topologię" as UC_SaveTopology
+        usecase "Wczytaj topologię" as UC_LoadTopology
+
+        User --> UC_SaveTopology
+        User --> UC_LoadTopology
+    }
+}
+
+@enduml

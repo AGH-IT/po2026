@@ -1,0 +1,182 @@
+@startuml
+title Symulator sieci komputerowej – diagram klas
+
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageBorderColor #64748B
+skinparam packageBackgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor #FFF9DC
+    BorderColor #A34D60
+    FontColor #333333
+}
+
+package "Topologia" {
+    class Topologia {
+        + dodajUrzadzenie(urzadzenie : Urzadzenie)
+        + usunUrzadzenie(id : UUID)
+        + polacz(a : Interfejs, b : Interfejs) : Lacze
+        + usunLacze(id : UUID)
+    }
+
+    abstract class "Urządzenie" as Urzadzenie {
+        - id : UUID
+        - nazwa : String
+        - wlaczone : boolean
+        - x : double
+        - y : double
+    }
+
+    abstract class Host {
+        - bramaDomyslna : IPv4 [0..1]
+    }
+
+    class Komputer
+    class Serwer
+    class Router {
+        - protokolRoutingu : ProtokolRoutingu [1]
+    }
+    class "Przełącznik" as Przelacznik
+
+    class Interfejs {
+        - id : UUID
+        - nazwa : String
+        - mac : AdresMAC
+        - wlaczony : boolean
+        - adresacja : KonfiguracjaIPv4 [0..1]
+    }
+
+    class KonfiguracjaIPv4 <<value object>> {
+        - adres : IPv4
+        - dlugoscPrefiksu : int
+    }
+
+    class "Łącze" as Lacze {
+        - id : UUID
+        - wlaczone : boolean
+        - przepustowoscMbps : int
+        - opoznienieMs : long
+        - kosztReczny : int [0..1]
+        + koszt() : int
+    }
+
+    Topologia "1" *-- "0..*" Urzadzenie
+    Topologia "1" *-- "0..*" Lacze
+    Urzadzenie "1" *-- "1..*" Interfejs
+    Lacze "0..1" -- "2" Interfejs : końce
+
+    Urzadzenie <|-- Host
+    Urzadzenie <|-- Router
+    Urzadzenie <|-- Przelacznik
+    Host <|-- Komputer
+    Host <|-- Serwer
+
+    Interfejs ..> KonfiguracjaIPv4
+}
+
+package "Transmisja i routing" {
+    class PakietIPv4 {
+        - zrodlo : IPv4
+        - cel : IPv4
+        - rozmiarB : int
+        - ttl : int
+    }
+
+    class TablicaRoutingu {
+        + znajdzTrase(cel : IPv4) : WpisTrasy [0..1]
+    }
+
+    class WpisTrasy {
+        - siecDocelowa : IPv4
+        - dlugoscPrefiksu : int
+        - nastepnySkok : IPv4 [0..1]
+        - koszt : int
+    }
+
+    interface ProtokolRoutingu {
+        + obsluzZdarzenie(zdarzenie : Zdarzenie)
+    }
+
+    class "RIP+" as RipPlus
+
+    class "Pamięć ARP" as PamiecARP {
+        + znajdzMAC(adres : IPv4) : AdresMAC [0..1]
+        + zapisz(adres : IPv4, mac : AdresMAC)
+    }
+
+    class TablicaMAC {
+        + zapamietaj(mac : AdresMAC, port : Interfejs)
+        + znajdzPort(mac : AdresMAC) : Interfejs [0..1]
+    }
+
+    Router "1" *-- "1" TablicaRoutingu
+    TablicaRoutingu "1" *-- "0..*" WpisTrasy
+    WpisTrasy --> "1" Interfejs : port wyjściowy
+    ProtokolRoutingu <|.. RipPlus
+    RipPlus ..> TablicaRoutingu : aktualizuje
+
+    Router *-- "1" PamiecARP
+    Host *-- "1" PamiecARP
+    Przelacznik *-- "1" TablicaMAC
+}
+
+package "Symulacja" {
+    class SilnikSymulacji {
+        - czasSymulacjiMs : long
+        + wybierzTryb(tryb : TrybSymulacji)
+        + uruchom()
+        + wstrzymaj()
+        + wykonajKrok()
+        + wyslijPakiet(zrodlo : Interfejs, cel : IPv4, rozmiarB : int) : UUID
+    }
+
+    note left of SilnikSymulacji
+        Jeden krok obsługuje najbliższe
+        oczekujące zdarzenie.
+    end note
+
+    enum TrybSymulacji {
+        AUTOMATYCZNY
+        KROKOWY
+    }
+
+    class Zdarzenie {
+        - czasMs : long
+        - typ : String
+        - opis : String
+    }
+
+    class Transmisja {
+        - id : UUID
+        - wynik : WynikTransmisji
+    }
+
+    enum WynikTransmisji {
+        W_TOKU
+        DOSTARCZONY
+        ODRZUCONY
+    }
+
+    SilnikSymulacji --> "1" Topologia
+    SilnikSymulacji --> "1" TrybSymulacji
+    SilnikSymulacji *-- "0..*" Zdarzenie : kolejka i dziennik
+    SilnikSymulacji *-- "0..*" Transmisja
+    Transmisja *-- "1" PakietIPv4
+    Transmisja --> "1" WynikTransmisji
+    Transmisja --> "0..*" Zdarzenie : przebieg
+}
+
+class RepozytoriumTopologii {
+    + zapisz(topologia : Topologia, plik : Path)
+    + wczytaj(plik : Path) : Topologia
+}
+
+RepozytoriumTopologii ..> Topologia
+ProtokolRoutingu ..> Zdarzenie
+
+note right of Lacze
+    Koszt ręczny ma pierwszeństwo.
+    Bez niego koszt jest automatyczny.
+end note
+
+@enduml
