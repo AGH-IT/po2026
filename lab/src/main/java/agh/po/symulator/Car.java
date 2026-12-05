@@ -30,7 +30,7 @@ public class Car {
     }
 
     public double getActualSpeed() {
-        return engine.engSpeed * gearbox.getCuKrrentRatio();
+        return engine.engSpeed * gearbox.getCurrentRatio();
     }
 
     public void driveTo(double celx, double cely, double deltaT) {
