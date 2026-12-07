@@ -100,6 +100,8 @@ package "Symulator sieci komputerowej" {
         User --> UC_RunSimulation
         User --> UC_PauseSimulation
         User --> UC_StepSimulation
+        usecase "Zresetuj symulację" as UC_ResetSimulation
+        User --> UC_ResetSimulation
 
         note right of UC_SelectMode
             Tryb automatyczny lub krokowy.
@@ -120,8 +122,17 @@ package "Symulator sieci komputerowej" {
         usecase "Zapisz topologię" as UC_SaveTopology
         usecase "Wczytaj topologię" as UC_LoadTopology
 
+        usecase "Podaj hasło do pliku" as UC_FilePassword
+
         User --> UC_SaveTopology
         User --> UC_LoadTopology
+        UC_SaveTopology .> UC_FilePassword : <<include>>
+        UC_LoadTopology .> UC_FilePassword : <<include>>
+
+        note right of UC_SaveTopology
+            Plik zawiera zaszyfrowaną konfigurację JSON.
+            Przy zapisie użytkownik potwierdza hasło.
+        end note
     }
 }
 

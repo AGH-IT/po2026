@@ -1,0 +1,177 @@
+@startuml
+title Diagram obiektów – pakiet w drodze do serwera (t = 5 ms)
+
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 25
+skinparam ranksep 45
+skinparam packageBorderColor #64748B
+skinparam packageBackgroundColor #FFFFFF
+skinparam object {
+    BackgroundColor #E8F0FE
+    BorderColor #5275A8
+    FontColor #243B53
+}
+
+package "Stan topologii" {
+    object "sieć : Topologia" as siec
+    object "pc1 : Komputer" as pc1 {
+        nazwa = PC1
+        wlaczone = true
+        bramaDomyslna = 192.168.1.1
+    }
+    object "r1 : Router" as r1 {
+        nazwa = R1
+        wlaczone = true
+    }
+    object "server1 : Serwer" as server1 {
+        nazwa = Server1
+        wlaczone = true
+        bramaDomyslna = 192.168.2.1
+    }
+
+    object "pcEth : Interfejs" as pcEth {
+        nazwa = Eth0
+        wlaczony = true
+        mac = 02:00:00:00:00:01
+    }
+    object "r1g0 : Interfejs" as r1g0 {
+        nazwa = G0/0
+        wlaczony = true
+        mac = 02:00:00:00:00:02
+    }
+    object "r1g1 : Interfejs" as r1g1 {
+        nazwa = G0/1
+        wlaczony = true
+        mac = 02:00:00:00:00:03
+    }
+    object "srvEth : Interfejs" as srvEth {
+        nazwa = Eth0
+        wlaczony = true
+        mac = 02:00:00:00:00:04
+    }
+
+    object "ipPC : KonfiguracjaIPv4" as ipPC {
+        adres = 192.168.1.10
+        dlugoscPrefiksu = 24
+    }
+    object "ipR1a : KonfiguracjaIPv4" as ipR1a {
+        adres = 192.168.1.1
+        dlugoscPrefiksu = 24
+    }
+    object "ipR1b : KonfiguracjaIPv4" as ipR1b {
+        adres = 192.168.2.1
+        dlugoscPrefiksu = 24
+    }
+    object "ipServer : KonfiguracjaIPv4" as ipServer {
+        adres = 192.168.2.10
+        dlugoscPrefiksu = 24
+    }
+
+    object "l1 : Lacze" as l1 {
+        wlaczone = true
+        przepustowoscMbps = 100
+        opoznienieMs = 4
+        wersjaStanu = 0
+    }
+    object "l2 : Lacze" as l2 {
+        wlaczone = true
+        przepustowoscMbps = 100
+        opoznienieMs = 6
+        wersjaStanu = 0
+    }
+
+    siec *-- pc1
+    siec *-- r1
+    siec *-- server1
+    siec *-- l1
+    siec *-- l2
+    pc1 *-- pcEth
+    r1 *-- r1g0
+    r1 *-- r1g1
+    server1 *-- srvEth
+    pcEth -- l1
+    l1 -- r1g0
+    r1g1 -- l2
+    l2 -- srvEth
+
+    pcEth --> ipPC
+    r1g0 --> ipR1a
+    r1g1 --> ipR1b
+    srvEth --> ipServer
+}
+
+package "Stan symulacji" {
+    object "silnik : SilnikSymulacji" as silnik {
+        czasSymulacjiMs = 5
+        tryb = KROKOWY
+        uruchomiony = false
+    }
+    object "kolejka : KolejkaZdarzen" as kolejka
+    object "dostawa : ZdarzenieDostarczeniaRamki" as dostawa #FFF9DC {
+        czasMs = 12
+        kolejnosc = 3
+        wersjaLacza = 0
+    }
+    object "aktualizacja : ZdarzenieAktualizacjiRIP" as aktualizacja #FFF9DC {
+        czasMs = 20
+        kolejnosc = 1
+        cykliczne = true
+    }
+    object "t1 : Transmisja" as t1 {
+        id = 00000000-0000-0000-0000-000000000001
+        wynik = W_TOKU
+        przyczyna = null
+    }
+    object "p1 : PakietIPv4" as p1 {
+        zrodlo = 192.168.1.10
+        cel = 192.168.2.10
+        rozmiarB = 980
+        ttl = 63
+    }
+    object "ramka : RamkaEthernet" as ramka {
+        macZrodla = 02:00:00:00:00:03
+        macCelu = 02:00:00:00:00:04
+        rozmiarB = 1000
+        idTransmisji = 00000000-0000-0000-0000-000000000001
+    }
+    object "dziennik : DziennikZdarzen" as dziennik
+    object "wpis : WpisDziennika" as wpis {
+        czasMs = 5
+        typ = IPv4
+        opis = R1 przekazuje pakiet
+    }
+
+    silnik *-- kolejka
+    silnik *-- t1
+    silnik *-- dziennik
+    kolejka *-- dostawa : następne
+    kolejka *-- aktualizacja
+    t1 *-- p1
+    dostawa --> ramka
+    ramka --> p1 : zawartość
+    dziennik *-- wpis
+}
+
+silnik --> siec
+dostawa --> srvEth : portDocelowy
+dostawa --> l2 : lacze
+aktualizacja --> r1 : router
+
+note bottom of kolejka
+    Zdarzenia uporządkowane wg (czasMs, kolejnosc):
+    1. dostawa (12 ms)
+    2. aktualizacja RIP+ (20 ms)
+end note
+
+note bottom of p1
+    Migawka po odebraniu ramki przez R1 i zaplanowaniu dalszej transmisji.
+    Adresy MAC następnego skoku są już znane (ARP).
+    Dla 1000 B przy 100 Mb/s czas transmisji po zaokrągleniu
+    w górę wynosi 1 ms. Łącze l2 dodaje 6 ms opóźnienia:
+    5 + 1 + 6 = 12 ms.
+    Kolejne zdarzenie ustawi zegar na 12 ms.
+    Pokazano tylko wybrane obiekty i relacje.
+    IPv4 i AdresMAC pokazano skrotowo jako wartosci tekstowe.
+end note
+@enduml

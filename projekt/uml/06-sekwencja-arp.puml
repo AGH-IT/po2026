@@ -1,0 +1,78 @@
+@startuml
+title ARP – ustalanie adresu MAC następnego skoku (DES)
+hide footbox
+skinparam shadowing false
+
+participant "Nadawca (host lub router)" as Nadawca
+participant "Pamięć ARP nadawcy" as Pamiec
+participant "SilnikSymulacji" as Silnik
+participant "KolejkaZdarzen" as Kolejka
+participant "Zdarzenie" as Zdarzenie
+participant "Przełącznik" as Switch
+participant "Właściciel adresu IPv4" as Cel
+
+Nadawca -> Pamiec : znajdzMAC(IPv4 następnego skoku)
+Pamiec --> Nadawca : adres MAC albo brak wpisu
+alt Wpis jest w pamięci ARP
+    Nadawca -> Nadawca : przygotuj ramkę z ustalonym MAC
+else Brak wpisu
+    Nadawca -> Pamiec : dodajOczekiwanie(id, pakiet, cel, port)
+    Nadawca -> Silnik : zaplanujRamke(port, ARP Request broadcast)
+    Silnik -> Kolejka : dodaj(ZdarzenieDostarczeniaRamki)
+    Nadawca -> Silnik : zaplanuj(ZdarzenieTimeoutARP, timeoutMs)
+    Silnik -> Kolejka : dodaj(zdarzenie timeout)
+    ... silnik wykonuje najbliższe zdarzenia ...
+    Silnik -> Kolejka : pobierzNajblizsze()
+    Kolejka --> Silnik : dostarczenie ARP Request do switcha
+    Silnik -> Zdarzenie : wykonaj(silnik)
+    Zdarzenie -> Switch : odbierzRamke(port, ramka, silnik)
+    Switch -> Switch : ucz się MAC i wybierz aktywne porty
+    Switch -> Silnik : zaplanujRamke(dla każdego portu wyjściowego, ramka)
+    Silnik -> Kolejka : dodaj(zdarzenia dostarczenia)
+    ... dalsze zdarzenia; odpowiedź może nie nadejść ...
+    alt Zapytanie dotarło do celu przed upływem timeoutu
+        Silnik -> Kolejka : pobierzNajblizsze()
+        Kolejka --> Silnik : dostarczenie zapytania do celu
+        Silnik -> Zdarzenie : wykonaj(silnik)
+        Zdarzenie -> Cel : odbierzRamke(port, ramka, silnik)
+        Cel -> Silnik : zaplanujRamke(port, ARP Reply)
+        Silnik -> Kolejka : dodaj(zdarzenie dostarczenia odpowiedzi)
+        ... analogiczne dostarczenie i przekazanie przez switch ...
+    end
+    alt Odpowiedź dotarła przed upływem timeoutu
+        Silnik -> Kolejka : pobierzNajblizsze()
+        Kolejka --> Silnik : dostarczenie ARP Reply
+        Silnik -> Zdarzenie : wykonaj(silnik)
+        Zdarzenie -> Nadawca : odbierzRamke(port, ramka, silnik)
+        Nadawca -> Pamiec : zapisz(IPv4 następnego skoku, MAC)
+        Nadawca -> Pamiec : pobierzOczekujace(IPv4)
+        Pamiec --> Nadawca : oczekujące pakiety
+        loop Dla każdego oczekującego pakietu
+            Nadawca -> Pamiec : usunOczekiwanie(id)
+            Nadawca -> Silnik : zaplanujRamke(port, ramka IPv4)
+        end
+        ... później zdarzenie timeout ...
+        Silnik -> Kolejka : pobierzNajblizsze()
+        Kolejka --> Silnik : ZdarzenieTimeoutARP
+        Silnik -> Zdarzenie : wykonaj(silnik)
+        Zdarzenie -> Pamiec : usunOczekiwanie(id)
+        Pamiec --> Zdarzenie : brak oczekiwania – pomiń timeout
+    else Timeout wykonany jako pierwszy
+        Silnik -> Kolejka : pobierzNajblizsze()
+        Kolejka --> Silnik : ZdarzenieTimeoutARP
+        Silnik -> Zdarzenie : wykonaj(silnik)
+        Zdarzenie -> Pamiec : usunOczekiwanie(id)
+        Pamiec --> Zdarzenie : oczekiwanie
+        Zdarzenie -> Silnik : zakonczTransmisje(idTransmisji, ODRZUCONY, brak ARP)
+    end
+end
+note over Silnik, Kolejka
+    Każde pobranie zdarzenia aktualizuje zegar.
+    Przy dostarczaniu sprawdzamy łącza, urządzenia i porty.
+end note
+note over Nadawca, Cel
+    ARP działa w obrębie lokalnego segmentu.
+    Rysunek pokazuje ścieżkę z jednym przełącznikiem.
+    Spóźniona odpowiedź nie wznawia zakończonej transmisji.
+end note
+@enduml

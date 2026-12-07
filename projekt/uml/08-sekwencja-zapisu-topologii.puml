@@ -1,0 +1,71 @@
+@startuml
+title Zapis zaszyfrowanej topologii
+hide footbox
+skinparam shadowing false
+
+actor "Użytkownik" as User
+boundary "Widok / JavaFX" as Widok
+control KontrolerPlikow as Kontroler
+participant SilnikSymulacji as Silnik
+participant RepozytoriumTopologii as Repo
+participant MapperTopologii as Mapper
+participant Gson
+participant SzyfrowanieTopologii as Szyfr
+participant WeryfikatorHasla as Haslo
+participant "BCrypt (jBCrypt)" as BCrypt
+participant "Java JCA" as JCA
+participant "System plików" as FS
+
+User -> Widok : wybierz Zapisz topologię
+Widok -> User : wybierz plik i podaj hasło dwukrotnie
+User -> Widok : ścieżka i hasło
+Widok -> Kontroler : zapisz(plik, haslo, potwierdzenie)
+alt Anulowano lub hasło nie spełnia wymagań
+    Kontroler --> Widok : anulowanie lub komunikat walidacji
+else Hasło zgodne z potwierdzeniem
+    Kontroler -> Silnik : wstrzymaj()
+    Kontroler -> Silnik : pobierzTopologie()
+    Silnik --> Kontroler : topologia
+    note over Kontroler, Repo
+        Wstrzymujemy symulację i blokujemy edycję na czas operacji.
+        Kosztowne szyfrowanie i zapis wykonuje zadanie w tle.
+    end note
+    Kontroler -> Repo : zapisz(topologia, plik, haslo)
+    Repo -> Mapper : doDTO(topologia)
+    Mapper --> Repo : TopologiaDTO
+    Repo -> Gson : toJson(dto)
+    Gson --> Repo : JSON
+    Repo -> Szyfr : szyfruj(json UTF-8, haslo)
+    Szyfr -> Haslo : utworzHash(haslo)
+    Haslo -> BCrypt : gensalt(12), hashpw(...)
+    BCrypt --> Haslo : hash z solą bcrypt
+    Haslo --> Szyfr : hashHasla
+    Szyfr -> JCA : SecureRandom: niezależna sól (16 B) i nonce (12 B)
+    Szyfr -> JCA : PBKDF2-HMAC-SHA256(haslo, sol, iteracje)
+    JCA --> Szyfr : klucz AES 256 bitów
+    Szyfr -> JCA : AES/GCM/NoPadding, tag 128 bitów
+    Szyfr -> JCA : updateAAD(nagłówek), doFinal(json)
+    JCA --> Szyfr : szyfrogram wraz z tagiem
+    Szyfr --> Repo : ZaszyfrowanyPlik
+    Repo -> Gson : toJson(zaszyfrowanyPlik)
+    Gson --> Repo : koperta JSON, dane binarne jako Base64
+    Repo -> FS : zapisz plik tymczasowy w katalogu docelowym
+    Repo -> FS : zastąp plik docelowy po udanym zapisie
+    alt Zapis zakończony pomyślnie
+        FS --> Repo : OK
+        Repo --> Kontroler : sukces
+        Kontroler --> Widok : plik zapisany
+    else Błąd szyfrowania lub zapisu
+        Repo --> Kontroler : błąd, usuń plik tymczasowy
+        Kontroler --> Widok : komunikat błędu
+    end
+    Kontroler -> Kontroler : wyczyść bufory hasła, odblokuj edycję
+end
+
+note over Szyfr, FS
+    Topologia nie jest zapisywana jawnym tekstem.
+    Koperta zawiera wersję, parametry KDF, sól, nonce,
+    hash hasła oraz szyfrogram z tagiem GCM.
+    Nagłówek ma jednoznaczne kodowanie AAD.
+end note
+@enduml

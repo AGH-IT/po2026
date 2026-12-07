@@ -1,5 +1,5 @@
 @startuml
-title Symulator sieci komputerowej – diagram klas
+title Symulator sieci komputerowej – diagram klas (DES)
 
 skinparam shadowing false
 skinparam linetype polyline
@@ -10,6 +10,34 @@ skinparam class {
     BorderColor #A34D60
     FontColor #333333
 }
+hide empty members
+
+package "Adresacja" {
+    class IPv4 <<value object>> {
+        - adres : String {readOnly}
+        + IPv4(adres : String)
+        + getAdres() : String
+    }
+    class AdresMAC <<value object>> {
+        - adres : String {readOnly}
+        + AdresMAC(adres : String)
+        + getAdres() : String
+    }
+    class PrefiksIPv4 <<value object>> {
+        - adresSieci : IPv4 {readOnly}
+        - dlugoscPrefiksu : int {readOnly}
+        + PrefiksIPv4(adresSieci : IPv4, dlugoscPrefiksu : int)
+        + getAdresSieci() : IPv4
+        + getDlugoscPrefiksu() : int
+        + zawiera(adres : IPv4) : boolean
+    }
+}
+
+note bottom of PrefiksIPv4
+    Planowane: walidacja adresacji, porownywanie wartosci
+    (equals/hashCode) i operacja zawiera().
+    PrefiksIPv4 jest kluczem mapy metryk RIP+.
+end note
 
 package "Topologia" {
     class Topologia {
@@ -25,16 +53,16 @@ package "Topologia" {
         - wlaczone : boolean
         - x : double
         - y : double
+        {abstract} + odbierzRamke(port : Interfejs, ramka : RamkaEthernet, silnik : SilnikSymulacji)
     }
-
     abstract class Host {
         - bramaDomyslna : IPv4 [0..1]
+        + wyslijPakiet(pakiet : PakietIPv4, port : Interfejs, silnik : SilnikSymulacji)
     }
-
     class Komputer
     class Serwer
     class Router {
-        - protokolRoutingu : ProtokolRoutingu [1]
+        + obsluzZmianeLacza(lacze : Lacze, silnik : SilnikSymulacji)
     }
     class "Przełącznik" as Przelacznik
 
@@ -45,138 +73,352 @@ package "Topologia" {
         - wlaczony : boolean
         - adresacja : KonfiguracjaIPv4 [0..1]
     }
-
     class KonfiguracjaIPv4 <<value object>> {
         - adres : IPv4
         - dlugoscPrefiksu : int
     }
-
     class "Łącze" as Lacze {
         - id : UUID
         - wlaczone : boolean
         - przepustowoscMbps : int
         - opoznienieMs : long
         - kosztReczny : int [0..1]
+        - wersjaStanu : long
+        - wolneOdMs : long
         + koszt() : int
+        + obliczCzasDostarczenia(terazMs : long, rozmiarB : int) : long
+        + ustawStan(wlaczone : boolean)
     }
 
     Topologia "1" *-- "0..*" Urzadzenie
     Topologia "1" *-- "0..*" Lacze
     Urzadzenie "1" *-- "1..*" Interfejs
     Lacze "0..1" -- "2" Interfejs : końce
-
     Urzadzenie <|-- Host
     Urzadzenie <|-- Router
     Urzadzenie <|-- Przelacznik
     Host <|-- Komputer
     Host <|-- Serwer
-
-    Interfejs ..> KonfiguracjaIPv4
+    Interfejs --> "0..1" KonfiguracjaIPv4
 }
 
 package "Transmisja i routing" {
-    class PakietIPv4 {
-        - zrodlo : IPv4
-        - cel : IPv4
+    interface KomunikatSieciowy
+    class RamkaEthernet {
+        - macZrodla : AdresMAC
+        - macCelu : AdresMAC
         - rozmiarB : int
-        - ttl : int
+        - idTransmisji : UUID [0..1]
     }
+    class PakietIPv4 {
+        - zrodlo : IPv4 {readOnly}
+        - cel : IPv4 {readOnly}
+        - rozmiarB : int {readOnly}
+        - ttl : int
+        + PakietIPv4(zrodlo : IPv4, cel : IPv4, rozmiarB : int, ttl : int)
+        + getZrodlo() : IPv4
+        + getCel() : IPv4
+        + getRozmiarB() : int
+        + getTtl() : int
+        + zmniejszTTL() : void
+    }
+    class KomunikatARP {
+        - typ : TypARP
+        - ipNadawcy : IPv4
+        - macNadawcy : AdresMAC
+        - ipCelu : IPv4
+    }
+    enum TypARP {
+        REQUEST
+        REPLY
+    }
+    class AktualizacjaRIP {
+        - metryki : Map<PrefiksIPv4, Integer>
+    }
+    KomunikatSieciowy <|.. PakietIPv4
+    KomunikatSieciowy <|.. KomunikatARP
+    KomunikatSieciowy <|.. AktualizacjaRIP
+    RamkaEthernet --> "1" KomunikatSieciowy : zawartość
+    KomunikatARP --> TypARP
 
     class TablicaRoutingu {
         + znajdzTrase(cel : IPv4) : WpisTrasy [0..1]
     }
-
     class WpisTrasy {
         - siecDocelowa : IPv4
         - dlugoscPrefiksu : int
         - nastepnySkok : IPv4 [0..1]
         - koszt : int
     }
-
     interface ProtokolRoutingu {
-        + obsluzZdarzenie(zdarzenie : Zdarzenie)
+        + obsluzZmianeLacza(lacze : Lacze, silnik : SilnikSymulacji)
+        + wyslijAktualizacje(silnik : SilnikSymulacji)
+        + odbierzAktualizacje(port : Interfejs, aktualizacja : AktualizacjaRIP, silnik : SilnikSymulacji)
     }
-
-    class "RIP+" as RipPlus
-
+    class "RIP+" as RipPlus {
+        - metrykiSasiadow : Map
+        + przeliczTrasy()
+    }
     class "Pamięć ARP" as PamiecARP {
         + znajdzMAC(adres : IPv4) : AdresMAC [0..1]
         + zapisz(adres : IPv4, mac : AdresMAC)
+        + dodajOczekiwanie(oczekiwanie : OczekiwanieARP)
+        + pobierzOczekujace(adres : IPv4) : List<OczekiwanieARP>
+        + usunOczekiwanie(id : UUID) : OczekiwanieARP [0..1]
     }
-
+    class OczekiwanieARP {
+        - id : UUID
+        - adres : IPv4
+        - idTransmisji : UUID
+        - pakiet : PakietIPv4
+        - port : Interfejs
+    }
     class TablicaMAC {
         + zapamietaj(mac : AdresMAC, port : Interfejs)
         + znajdzPort(mac : AdresMAC) : Interfejs [0..1]
     }
 
     Router "1" *-- "1" TablicaRoutingu
+    Router "1" *-- "1" ProtokolRoutingu
     TablicaRoutingu "1" *-- "0..*" WpisTrasy
     WpisTrasy --> "1" Interfejs : port wyjściowy
     ProtokolRoutingu <|.. RipPlus
     RipPlus ..> TablicaRoutingu : aktualizuje
-
     Router *-- "1" PamiecARP
     Host *-- "1" PamiecARP
+    PamiecARP *-- "0..*" OczekiwanieARP
     Przelacznik *-- "1" TablicaMAC
 }
 
-package "Symulacja" {
+package "Symulacja zdarzeń dyskretnych" {
     class SilnikSymulacji {
         - czasSymulacjiMs : long
+        - numerKolejny : long
+        - tryb : TrybSymulacji
+        - uruchomiony : boolean
         + wybierzTryb(tryb : TrybSymulacji)
         + uruchom()
         + wstrzymaj()
-        + wykonajKrok()
+        + wykonajKrok() : boolean
+        + resetuj()
+        + pobierzTopologie() : Topologia
+        + zastapTopologie(topologia : Topologia)
+        + dodajObserwatora(obserwator : ObserwatorSymulacji)
+        + usunObserwatora(obserwator : ObserwatorSymulacji)
+        - powiadomObserwatorow(zmiana : PowiadomienieSymulacji)
+        + zaplanuj(zdarzenie : Zdarzenie, opoznienieMs : long)
+        + zaplanujRamke(port : Interfejs, ramka : RamkaEthernet)
         + wyslijPakiet(zrodlo : Interfejs, cel : IPv4, rozmiarB : int) : UUID
+        + zmienStanLacza(lacze : Lacze, wlaczone : boolean)
+        + zakonczTransmisje(id : UUID, wynik : WynikTransmisji, przyczyna : String)
     }
-
-    note left of SilnikSymulacji
-        Jeden krok obsługuje najbliższe
-        oczekujące zdarzenie.
-    end note
-
+    class KolejkaZdarzen {
+        - kolejka : PriorityQueue<Zdarzenie>
+        + dodaj(zdarzenie : Zdarzenie)
+        + pobierzNajblizsze() : Zdarzenie [0..1]
+        + wyczysc()
+    }
+    abstract class Zdarzenie {
+        - czasMs : long
+        - kolejnosc : long
+        {abstract} + wykonaj(silnik : SilnikSymulacji)
+    }
+    class ZdarzenieWyslaniaPakietu {
+        - port : Interfejs
+        - idTransmisji : UUID
+    }
+    class ZdarzenieDostarczeniaRamki {
+        - ramka : RamkaEthernet
+        - portDocelowy : Interfejs
+        - lacze : Lacze
+        - wersjaLacza : long
+    }
+    class ZdarzenieZmianyLacza {
+        - lacze : Lacze
+        - wlaczone : boolean
+    }
+    class ZdarzenieAktualizacjiRIP {
+        - router : Router
+        - cykliczne : boolean
+    }
+    class ZdarzenieTimeoutARP {
+        - nadawca : Urzadzenie
+        - idOczekiwania : UUID
+    }
     enum TrybSymulacji {
         AUTOMATYCZNY
         KROKOWY
     }
-
-    class Zdarzenie {
-        - czasMs : long
-        - typ : String
-        - opis : String
-    }
-
     class Transmisja {
         - id : UUID
         - wynik : WynikTransmisji
+        - przyczyna : String [0..1]
+        + ustawWynik(wynik : WynikTransmisji, przyczyna : String)
     }
-
     enum WynikTransmisji {
         W_TOKU
         DOSTARCZONY
         ODRZUCONY
     }
+    class DziennikZdarzen {
+        + dodaj(wpis : WpisDziennika)
+        + wyczysc()
+    }
+    class WpisDziennika {
+        - czasMs : long
+        - typ : String
+        - opis : String
+        - idUrzadzenia : UUID [0..1]
+        - idTransmisji : UUID [0..1]
+    }
+
+    interface ObserwatorSymulacji {
+        + poZmianie(zmiana : PowiadomienieSymulacji)
+    }
+    class PowiadomienieSymulacji <<value object>> {
+        - czasMs : long
+        - typ : String
+        - idUrzadzenia : UUID [0..1]
+        - idLacza : UUID [0..1]
+        - idTransmisji : UUID [0..1]
+        - opis : String
+    }
+    SilnikSymulacji --> "0..*" ObserwatorSymulacji : powiadamia
+    ObserwatorSymulacji ..> PowiadomienieSymulacji
 
     SilnikSymulacji --> "1" Topologia
-    SilnikSymulacji --> "1" TrybSymulacji
-    SilnikSymulacji *-- "0..*" Zdarzenie : kolejka i dziennik
+    SilnikSymulacji --> TrybSymulacji
+    SilnikSymulacji *-- "1" KolejkaZdarzen
+    KolejkaZdarzen *-- "0..*" Zdarzenie : oczekujące
+    Zdarzenie <|-- ZdarzenieWyslaniaPakietu
+    Zdarzenie <|-- ZdarzenieDostarczeniaRamki
+    Zdarzenie <|-- ZdarzenieZmianyLacza
+    Zdarzenie <|-- ZdarzenieAktualizacjiRIP
+    Zdarzenie <|-- ZdarzenieTimeoutARP
     SilnikSymulacji *-- "0..*" Transmisja
     Transmisja *-- "1" PakietIPv4
-    Transmisja --> "1" WynikTransmisji
-    Transmisja --> "0..*" Zdarzenie : przebieg
+    Transmisja --> WynikTransmisji
+    SilnikSymulacji *-- "1" DziennikZdarzen
+    DziennikZdarzen *-- "0..*" WpisDziennika
 }
 
-class RepozytoriumTopologii {
-    + zapisz(topologia : Topologia, plik : Path)
-    + wczytaj(plik : Path) : Topologia
-}
+package "Zapis zaszyfrowanej topologii" {
+    class RepozytoriumTopologii {
+        + zapisz(topologia : Topologia, plik : Path, haslo : char[])
+        + wczytaj(plik : Path, haslo : char[]) : Topologia
+    }
+    class MapperTopologii {
+        + doDTO(topologia : Topologia) : TopologiaDTO
+        + zDTO(dto : TopologiaDTO) : Topologia
+    }
+    class TopologiaDTO {
+        - wersjaSchematu : int
+        - urzadzenia : List<UrzadzenieDTO>
+        - lacza : List<LaczeDTO>
+    }
+    class UrzadzenieDTO {
+        - id : UUID
+        - typ : String
+        - nazwa : String
+        - wlaczone : boolean
+        - x : double
+        - y : double
+        - bramaDomyslna : String [0..1]
+        - interfejsy : List<InterfejsDTO>
+    }
+    class InterfejsDTO {
+        - id : UUID
+        - nazwa : String
+        - mac : String
+        - wlaczony : boolean
+        - adresIPv4 : String [0..1]
+        - dlugoscPrefiksu : Integer [0..1]
+    }
+    class LaczeDTO {
+        - id : UUID
+        - portAId : UUID
+        - portBId : UUID
+        - wlaczone : boolean
+        - przepustowoscMbps : int
+        - opoznienieMs : long
+        - kosztReczny : Integer [0..1]
+    }
+    class SzyfrowanieTopologii {
+        + szyfruj(json : byte[], haslo : char[]) : ZaszyfrowanyPlik
+        + odszyfruj(plik : ZaszyfrowanyPlik, haslo : char[]) : byte[]
+        - wyprowadzKlucz(haslo : char[], sol : byte[], iteracje : int) : SecretKey
+    }
+    class WeryfikatorHasla {
+        + utworzHash(haslo : char[]) : String
+        + sprawdz(haslo : char[], hash : String) : boolean
+    }
+    class ZaszyfrowanyPlik <<value object>> {
+        - wersjaFormatu : int
+        - iteracjeKDF : int
+        - solKDF : byte[]
+        - nonce : byte[]
+        - hashHasla : String
+        - szyfrogramZTagiem : byte[]
+    }
+    class Gson <<biblioteka>>
+    class BCrypt <<jBCrypt>>
+    class Cipher <<Java JCA>>
+    class SecretKeyFactory <<Java JCA>>
 
+    RepozytoriumTopologii --> MapperTopologii
+    RepozytoriumTopologii --> SzyfrowanieTopologii
+    RepozytoriumTopologii ..> Gson
+    RepozytoriumTopologii ..> ZaszyfrowanyPlik
+    MapperTopologii ..> TopologiaDTO
+    MapperTopologii ..> Topologia
+    TopologiaDTO *-- "0..*" UrzadzenieDTO
+    TopologiaDTO *-- "0..*" LaczeDTO
+    UrzadzenieDTO *-- "1..*" InterfejsDTO
+    SzyfrowanieTopologii --> WeryfikatorHasla
+    SzyfrowanieTopologii ..> ZaszyfrowanyPlik
+    SzyfrowanieTopologii ..> Cipher
+    SzyfrowanieTopologii ..> SecretKeyFactory
+    WeryfikatorHasla ..> BCrypt
+}
 RepozytoriumTopologii ..> Topologia
-ProtokolRoutingu ..> Zdarzenie
+
+note bottom of TopologiaDTO
+    Zapisujemy konfigurację, nie stan symulacji.
+    Łącza wskazują porty przez UUID, bez duplikacji obiektów.
+    Przy odczycie walidujemy typy, adresację, ID i końce łączy.
+end note
+
+note bottom of SzyfrowanieTopologii
+    AES-256-GCM; klucz: PBKDF2-HMAC-SHA256.
+    Losowe, niezależne sól KDF i nonce przy każdym zapisie.
+    Nagłówek uwierzytelniany jako AAD (stałe kodowanie).
+    jBCrypt weryfikuje hasło, nie szyfruje JSON-a.
+    Hash i parametry KDF nie są tajne; hasła nie zapisujemy.
+    Błędne hasło lub uszkodzenie: błąd bez zmiany modelu.
+end note
+
+note right of KolejkaZdarzen
+    Najpierw najmniejszy czasMs,
+    przy remisie najmniejsza kolejnosc.
+end note
+
+note left of SilnikSymulacji
+    Jeden krok = jedno zdarzenie.
+    Zegar przeskakuje do czasu zdarzenia.
+    Model nie zależy od JavaFX.
+end note
 
 note right of Lacze
     Koszt ręczny ma pierwszeństwo.
-    Bez niego koszt jest automatyczny.
+    W przeciwnym razie koszt z przepustowości.
+    Wersja stanu wykrywa przerwanie transmisji.
+    Wstępnie jedna kolejka transmisji na łącze.
 end note
 
+note right of RipPlus
+    Metryka = suma kosztów łączy.
+    Rozproszony Bellman-Ford.
+    Aktualizacje okresowe i po zmianie.
+    Reguły zapobiegania pętlom do ustalenia.
+end note
 @enduml

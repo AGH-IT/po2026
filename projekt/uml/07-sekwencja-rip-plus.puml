@@ -1,0 +1,83 @@
+@startuml
+title RIP+ – aktualizacja tras po awarii łącza (DES)
+hide footbox
+skinparam shadowing false
+
+actor "Użytkownik" as User
+participant "SilnikSymulacji" as Silnik
+participant "KolejkaZdarzen" as Kolejka
+participant "Zdarzenie" as Zdarzenie
+participant "Łącze" as Lacze
+participant "R1 : Router" as R1
+participant "RIP+ na R1" as Rip1
+participant "TablicaRoutingu R1" as Trasy1
+participant "R2 : Router (aktywny sąsiad)" as R2
+participant "RIP+ na R2" as Rip2
+participant "TablicaRoutingu R2" as Trasy2
+
+User -> Silnik : zmienStanLacza(lacze, false)
+Silnik -> Silnik : zaplanuj(ZdarzenieZmianyLacza, 0)
+Silnik -> Kolejka : dodaj(zdarzenie zmiany stanu)
+Silnik --> User : zdarzenie zaplanowane
+
+== Zdarzenie awarii ==
+Silnik -> Kolejka : pobierzNajblizsze()
+Kolejka --> Silnik : ZdarzenieZmianyLacza
+Silnik -> Silnik : ustaw czas na czasMs zdarzenia
+Silnik -> Zdarzenie : wykonaj(silnik)
+Zdarzenie -> Lacze : ustawStan(false)
+Zdarzenie -> R1 : obsluzZmianeLacza(lacze, silnik)
+R1 -> Rip1 : obsluzZmianeLacza(lacze, silnik)
+Rip1 -> Rip1 : usuń metryki niedostępnego sąsiada
+Rip1 -> Rip1 : przeliczTrasy()
+Rip1 -> Trasy1 : zaktualizuj najlepsze trasy
+Trasy1 --> Rip1 : zmienione wpisy
+opt Tablica uległa zmianie
+    Rip1 -> Silnik : zaplanuj(ZdarzenieAktualizacjiRIP R1, 0)
+    Silnik -> Kolejka : dodaj(zdarzenie aktualizacji)
+end
+note over Silnik, R1
+    Analogicznie powiadamiany jest drugi koniec uszkodzonego łącza.
+end note
+
+== Wysłanie aktualizacji przez działające łącze ==
+Silnik -> Kolejka : pobierzNajblizsze()
+Kolejka --> Silnik : ZdarzenieAktualizacjiRIP R1
+Silnik -> Silnik : ustaw czas na czasMs zdarzenia
+Silnik -> Zdarzenie : wykonaj(silnik)
+Zdarzenie -> Rip1 : wyslijAktualizacje(silnik)
+Rip1 -> Silnik : zaplanujRamke(port do R2, ramka RIP+)
+Silnik -> Kolejka : dodaj(ZdarzenieDostarczeniaRamki)
+... inne zdarzenia sieci mogą być wcześniej ...
+
+== Odebranie aktualizacji przez R2 ==
+Silnik -> Kolejka : pobierzNajblizsze()
+Kolejka --> Silnik : ZdarzenieDostarczeniaRamki
+Silnik -> Silnik : ustaw czas na czasMs zdarzenia
+Silnik -> Zdarzenie : wykonaj(silnik)
+alt Działające łącze, porty aktywne i zgodna wersja
+    Zdarzenie -> R2 : odbierzRamke(port, ramka, silnik)
+    R2 -> Rip2 : odbierzAktualizacje(port, aktualizacja, silnik)
+    Rip2 -> Rip2 : zapamiętaj wektor metryk R1
+    Rip2 -> Rip2 : przeliczTrasy() – koszt łącza + metryka sąsiada
+    Rip2 -> Trasy2 : zapisz najlepsze trasy albo nieosiągalność
+    Trasy2 --> Rip2 : zmienione wpisy
+    opt Zmiana tablicy R2
+        Rip2 -> Silnik : zaplanuj(ZdarzenieAktualizacjiRIP R2, 0)
+        Silnik -> Kolejka : dodaj(zdarzenie aktualizacji)
+    end
+else Połączenie przerwane
+    Zdarzenie -> Silnik : odnotuj utratę aktualizacji
+end
+
+note over Silnik, Kolejka
+    Aktualizacje okresowe są osobnymi zdarzeniami.
+    Po wykonaniu zdarzenia okresowego planujemy następne.
+    Tryb krokowy pozwala obserwować konwergencję.
+end note
+note over R1, R2
+    R1 i R2 są nadal połączone działającym łączem.
+    RIP+ to własny protokół z ważoną metryką.
+    Limit nieosiągalności, timery i ochrona przed pętlami do ustalenia.
+end note
+@enduml

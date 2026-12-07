@@ -1,0 +1,171 @@
+@startuml
+title Warstwa graficzna JavaFX – MVC i Observer
+
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageBorderColor #64748B
+skinparam packageBackgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor #FFF9DC
+    BorderColor #A34D60
+    FontColor #333333
+}
+hide empty members
+
+package "Widok (JavaFX)" {
+    class AplikacjaJavaFX {
+        + start(stage : Stage)
+        + stop()
+    }
+    class WidokGlowny {
+        + wyswietlTopologie(topologia : Topologia)
+        + pokazCzas(czasMs : long)
+        + pokazBlad(komunikat : String)
+    }
+    class WidokTopologii {
+        - obszar : Pane
+        + odswiez(topologia : Topologia)
+        + animuj(zmiana : PowiadomienieSymulacji)
+    }
+    class WidokUrzadzenia {
+        - idUrzadzenia : UUID
+        - ikona : ImageView
+        - etykieta : Label
+    }
+    class WidokLacza {
+        - idLacza : UUID
+        - linia : Line
+    }
+    class WidokDziennika {
+        - tabela : TableView
+        + dodajWpis(wpis : WpisDziennika)
+        + filtruj(urzadzenie : UUID, typ : String)
+        + wyczysc()
+    }
+    class WidokKonfiguracji {
+        + wybierzTryb() : TrybKonfiguracji
+        + pokazGUI(id : UUID)
+        + pokazCLI(id : UUID)
+    }
+    enum TrybKonfiguracji {
+        GUI
+        CLI
+    }
+    class WidokPlikow {
+        + wybierzPlikZapisu() : Path
+        + wybierzPlikOdczytu() : Path
+        + pobierzHaslo() : char[]
+    }
+    AplikacjaJavaFX --> WidokGlowny : uruchamia
+    WidokGlowny *-- WidokTopologii
+    WidokGlowny *-- WidokDziennika
+    WidokGlowny --> WidokKonfiguracji
+    WidokGlowny --> WidokPlikow
+    WidokTopologii *-- "0..*" WidokUrzadzenia
+    WidokTopologii *-- "0..*" WidokLacza
+    WidokKonfiguracji ..> TrybKonfiguracji
+}
+
+package "Kontrolery" {
+    class KontrolerGlowny {
+        + inicjalizuj()
+        + poZmianie(zmiana : PowiadomienieSymulacji)
+        + zamknij()
+    }
+    class KontrolerTopologii {
+        + dodajUrzadzenie(typ : String, liczbaPortow : int)
+        + przesunUrzadzenie(id : UUID, x : double, y : double)
+        + usunUrzadzenie(id : UUID)
+        + polaczPorty(a : Interfejs, b : Interfejs)
+        + usunLacze(id : UUID)
+        + wybierzUrzadzenie(id : UUID)
+    }
+    class KontrolerKonfiguracji {
+        + ustawIPv4(port : UUID, adres : String, prefiks : int)
+        + ustawBramę(id : UUID, adres : String)
+        + zmienStanPortu(id : UUID, wlaczony : boolean)
+        + zmienStanUrzadzenia(id : UUID, wlaczone : boolean)
+        + zmienParametryLacza(id : UUID, mbps : int, opoznienieMs : long, koszt : Integer)
+        + zmienStanLacza(id : UUID, wlaczone : boolean)
+    }
+    class KontrolerCLI {
+        + wykonajPolecenie(id : UUID, polecenie : String) : String
+    }
+    class KontrolerSymulacji {
+        - zegarGUI : Timeline
+        + ustawTryb(tryb : TrybSymulacji)
+        + uruchom()
+        + wstrzymaj()
+        + krok()
+        + resetuj()
+        + wyslijPakiet(port : Interfejs, cel : IPv4, rozmiarB : int)
+    }
+    class KontrolerPlikow {
+        + zapisz(plik : Path, haslo : char[], potwierdzenie : char[])
+        + wczytaj(plik : Path, haslo : char[])
+    }
+    KontrolerGlowny *-- KontrolerTopologii
+    KontrolerGlowny *-- KontrolerKonfiguracji
+    KontrolerGlowny *-- KontrolerCLI
+    KontrolerGlowny *-- KontrolerSymulacji
+    KontrolerGlowny *-- KontrolerPlikow
+    KontrolerCLI --> KontrolerKonfiguracji : wspólne operacje
+    KontrolerGlowny --> WidokGlowny
+    KontrolerTopologii --> WidokTopologii
+    KontrolerTopologii --> WidokKonfiguracji
+    KontrolerKonfiguracji --> WidokKonfiguracji
+    KontrolerPlikow --> WidokPlikow
+    KontrolerPlikow --> KontrolerSymulacji : pauza
+    AplikacjaJavaFX --> KontrolerGlowny : tworzy i zamyka
+}
+
+package "Model (fragment diagramu 02)" {
+    class Topologia <<model>>
+    class SilnikSymulacji <<model>>
+    class RepozytoriumTopologii <<model>>
+    class PowiadomienieSymulacji <<value object>>
+    interface ObserwatorSymulacji {
+        + poZmianie(zmiana : PowiadomienieSymulacji)
+    }
+    SilnikSymulacji --> Topologia
+    SilnikSymulacji --> "0..*" ObserwatorSymulacji : powiadamia
+    ObserwatorSymulacji ..> PowiadomienieSymulacji
+}
+KontrolerGlowny ..|> ObserwatorSymulacji
+KontrolerGlowny --> SilnikSymulacji : subskrybuje
+KontrolerTopologii --> SilnikSymulacji : aktualna topologia
+KontrolerTopologii ..> Topologia : edycja
+KontrolerKonfiguracji --> SilnikSymulacji
+KontrolerSymulacji --> SilnikSymulacji : wykonajKrok()
+KontrolerPlikow --> RepozytoriumTopologii
+KontrolerPlikow --> SilnikSymulacji : zastapTopologie()
+WidokTopologii ..> Topologia : odczyt
+WidokTopologii ..> PowiadomienieSymulacji
+
+note right of KontrolerSymulacji
+    Timeline JavaFX wywołuje kolejne kroki DES
+    tylko w trybie automatycznym.
+    Nie jest zegarem czasu symulacji.
+    Animacje są wyłącznie wizualizacją.
+end note
+note bottom of KontrolerTopologii
+    Edycja struktury po wstrzymaniu symulacji;
+    zmiany strukturalne przebudowują stan dynamiczny.
+    Awaria aktywnego łącza jest zdarzeniem DES.
+end note
+note bottom of KontrolerPlikow
+    Task JavaFX wykonuje operacje plikowe w tle.
+    Edycja i symulacja zablokowane podczas zadania.
+    Aktualizacja widoku i podmiana modelu na wątku FX.
+end note
+note bottom of ObserwatorSymulacji
+    Model nie importuje JavaFX.
+    Powiadomienia po zakończeniu zdarzenia,
+    resecie i zmianie topologii.
+end note
+note top of WidokGlowny
+    FXML + CSS dla okien i paneli.
+    Elementy topologii tworzone dynamicznie w Pane.
+    Konfiguracja GUI/CLI w oknie wybranego urządzenia.
+end note
+@enduml

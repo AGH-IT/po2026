@@ -1,0 +1,84 @@
+@startuml
+title Odczyt zaszyfrowanej topologii
+hide footbox
+skinparam shadowing false
+
+actor "Użytkownik" as User
+boundary "Widok / JavaFX" as Widok
+control KontrolerPlikow as Kontroler
+participant RepozytoriumTopologii as Repo
+participant "System plików" as FS
+participant Gson
+participant SzyfrowanieTopologii as Szyfr
+participant WeryfikatorHasla as Haslo
+participant "BCrypt (jBCrypt)" as BCrypt
+participant "Java JCA" as JCA
+participant MapperTopologii as Mapper
+participant SilnikSymulacji as Silnik
+participant "ObserwatorSymulacji" as Observer
+
+User -> Widok : wybierz Wczytaj topologię
+Widok -> User : wybierz plik i podaj hasło
+User -> Widok : ścieżka i hasło
+Widok -> Kontroler : wczytaj(plik, haslo)
+
+alt Anulowano
+    Kontroler --> Widok : bez zmian
+else Potwierdzono
+    Kontroler -> Silnik : wstrzymaj()
+    Kontroler -> Repo : wczytaj(plik, haslo)
+    Repo -> FS : odczytaj plik z limitem rozmiaru
+    FS --> Repo : zawartość koperty
+    Repo -> Gson : fromJson(koperta)
+    Gson --> Repo : ZaszyfrowanyPlik
+    Repo -> Repo : sprawdź wersję, pola, Base64 i limity parametrów
+    alt Nieobsługiwany lub uszkodzony format
+        Repo --> Kontroler : błąd
+    else Poprawna struktura koperty
+        Repo -> Szyfr : odszyfruj(koperta, haslo)
+        Szyfr -> Haslo : sprawdz(haslo, hashHasla)
+        Haslo -> BCrypt : checkpw(...)
+        BCrypt --> Haslo : wynik
+        Haslo --> Szyfr : wynik
+        alt Hasło niezgodne
+            Szyfr --> Repo : błąd otwarcia pliku
+        else Hasło zgodne
+            Szyfr -> JCA : PBKDF2-HMAC-SHA256(haslo, sol, iteracje)
+            JCA --> Szyfr : klucz AES
+            Szyfr -> JCA : AES/GCM, updateAAD(nagłówek), doFinal(szyfrogram)
+            alt Tag GCM niepoprawny
+                JCA --> Szyfr : błąd uwierzytelnienia
+                Szyfr --> Repo : błąd otwarcia pliku
+            else Dane uwierzytelnione
+                JCA --> Szyfr : JSON UTF-8
+                Szyfr --> Repo : odszyfrowany JSON
+                Repo -> Gson : fromJson(json, TopologiaDTO)
+                Gson --> Repo : dto
+                Repo -> Mapper : zDTO(dto)
+                Mapper -> Mapper : waliduj adresy, typy, UUID i relacje
+                Mapper -> Mapper : utwórz urządzenia i porty, potem łącza
+                Mapper --> Repo : nowa topologia lub błąd
+                Repo --> Kontroler : wynik odczytu
+            end
+        end
+    end
+    alt Wszystkie etapy zakończone poprawnie
+        Kontroler -> Silnik : zastapTopologie(nowaTopologia)
+        Silnik -> Silnik : usuń poprzednią kolejkę i historię,\nwyzeruj czas, zainicjuj routing
+        Silnik -> Observer : poZmianie(TOPOLOGIA_WCZYTANA)
+        Observer --> Widok : odśwież widok sieci
+        Kontroler --> Widok : topologia wczytana
+    else Błąd na dowolnym etapie
+        Kontroler --> Widok : nie udało się otworzyć pliku
+        note over Kontroler, Silnik
+            Poprzednia topologia i stan pozostają bez zmian,
+            poza wstrzymaniem pracy silnika.
+        end note
+    end
+    Kontroler -> Kontroler : wyczyść bufory hasła, odblokuj edycję
+end
+note over Kontroler, Repo
+    Odczyt, walidacja i kryptografia w zadaniu w tle.
+    Podmiana modelu tylko po sukcesie, w wątku JavaFX.
+end note
+@enduml

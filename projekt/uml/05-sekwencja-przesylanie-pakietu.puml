@@ -1,0 +1,89 @@
+@startuml
+title Przesyłanie pakietu IPv4 między podsieciami – DES
+hide footbox
+skinparam shadowing false
+
+actor "Użytkownik" as User
+participant "SilnikSymulacji" as Silnik
+participant "KolejkaZdarzen" as Kolejka
+participant "Zdarzenie" as Zdarzenie
+participant "Komputer źródłowy" as Zrodlo
+participant "Łącze" as Lacze
+participant "Router (brama domyślna)" as Router
+participant "TablicaRoutingu" as Trasy
+participant "Serwer docelowy" as Cel
+participant "Transmisja" as Transmisja
+participant "DziennikZdarzen" as Dziennik
+
+User -> Silnik : wyslijPakiet(port, IPv4 celu, rozmiar)
+Silnik -> Transmisja : utwórz transmisję W_TOKU
+Silnik -> Silnik : zaplanuj(ZdarzenieWyslaniaPakietu, 0)
+Silnik -> Kolejka : dodaj(zdarzenie)
+Silnik --> User : identyfikator transmisji
+
+== Wysłanie pakietu ==
+Silnik -> Kolejka : pobierzNajblizsze()
+Kolejka --> Silnik : ZdarzenieWyslaniaPakietu
+Silnik -> Silnik : ustaw czas na czasMs zdarzenia
+Silnik -> Zdarzenie : wykonaj(silnik)
+Zdarzenie -> Zrodlo : wyslijPakiet(pakiet, port, silnik)
+Zrodlo -> Zrodlo : cel poza podsiecią, wybierz bramę domyślną
+ref over Zrodlo, Router : Ustal MAC bramy przez ARP (diagram 06)
+Zrodlo -> Silnik : zaplanujRamke(port, ramka)
+Silnik -> Lacze : obliczCzasDostarczenia(terazMs, rozmiarB)
+Lacze --> Silnik : czas dostarczenia
+Silnik -> Kolejka : dodaj(ZdarzenieDostarczeniaRamki)
+Silnik -> Dziennik : dodaj(wpis wysłania)
+
+== Dostarczenie do routera ==
+... inne zdarzenia mogą wykonać się wcześniej ...
+Silnik -> Kolejka : pobierzNajblizsze()
+Kolejka --> Silnik : ZdarzenieDostarczeniaRamki
+Silnik -> Silnik : ustaw czas na czasMs zdarzenia
+Silnik -> Zdarzenie : wykonaj(silnik)
+alt Łącze lub port nieaktywny albo zmieniła się wersja łącza
+    Zdarzenie -> Silnik : zakonczTransmisje(id, ODRZUCONY, awaria)
+    Silnik -> Transmisja : ustawWynik(ODRZUCONY, awaria)
+else Łącze i porty dostępne
+    Zdarzenie -> Router : odbierzRamke(port, ramka, silnik)
+    Router -> Trasy : znajdzTrase(IPv4 celu)
+    Trasy --> Router : najdłuższy pasujący prefiks albo brak trasy
+    alt Brak trasy lub TTL wyczerpany
+        Router -> Silnik : zakonczTransmisje(id, ODRZUCONY, przyczyna)
+        Silnik -> Transmisja : ustawWynik(ODRZUCONY, przyczyna)
+    else Trasa do bezpośrednio podłączonej podsieci
+        Router -> Router : zmniejsz TTL i wybierz interfejs wyjściowy
+        ref over Router, Cel : Ustal MAC serwera przez ARP (diagram 06)
+        Router -> Silnik : zaplanujRamke(port, ramka)
+        Silnik -> Lacze : obliczCzasDostarczenia(terazMs, rozmiarB)
+        Lacze --> Silnik : czas dostarczenia
+        Silnik -> Kolejka : dodaj(ZdarzenieDostarczeniaRamki)
+        ... inne zdarzenia mogą wykonać się wcześniej ...
+        Silnik -> Kolejka : pobierzNajblizsze()
+        Kolejka --> Silnik : ZdarzenieDostarczeniaRamki
+        Silnik -> Silnik : ustaw czas na czasMs zdarzenia
+        Silnik -> Zdarzenie : wykonaj(silnik)
+        alt Łącze i porty dostępne, wersja zgodna
+            Zdarzenie -> Cel : odbierzRamke(port, ramka, silnik)
+            Cel -> Silnik : zakonczTransmisje(id, DOSTARCZONY, null)
+            Silnik -> Transmisja : ustawWynik(DOSTARCZONY, null)
+        else Przerwane połączenie
+            Zdarzenie -> Silnik : zakonczTransmisje(id, ODRZUCONY, awaria)
+            Silnik -> Transmisja : ustawWynik(ODRZUCONY, awaria)
+        end
+    end
+end
+Silnik -> Dziennik : dodaj(wpis wyniku)
+
+User -> Silnik : sprawdź wynik transmisji
+Silnik --> User : wynik i przebieg z dziennika
+note over Silnik, Kolejka
+    Każde pobranie z kolejki to osobne wykonanie wykonajKrok().
+    Pokazano tylko zdarzenia tej transmisji, nie wszystkie zdarzenia sieci.
+end note
+note over Zrodlo, Cel
+    Przykład: jeden router i poprawne rozpoznanie ARP.
+    Przy braku wpisu ARP dalsza transmisja jest wznawiana
+    dopiero po otrzymaniu odpowiedzi (diagram 06).
+end note
+@enduml
