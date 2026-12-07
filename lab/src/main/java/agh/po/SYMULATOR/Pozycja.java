@@ -1,48 +1,77 @@
 package agh.po.SYMULATOR;
-
 public class Pozycja
 {
-
     private double x;
     private double y;
 
-
-    public Pozycja()
+    public Pozycja() // bez liczb w nawiasie -> bazowa (0,0)
     {
-        this(0.0, 0.0);
+        this(0.0, 0.0); //start
     }
-    public Pozycja(double x, double y)
+
+    public Pozycja(double x, double y)// z liczbami w nawiasie -> (x,y)
     {
         this.x = x;
         this.y = y;
     }
-    public void aktualizujPozycje (double deltaX, double deltaY)
+
+    public void aktualizujPozycje(double deltaX, double deltaY)
     {
         this.x = this.x + deltaX;
         this.y = this.y + deltaY;
     }
-    public double getX()
+
+    public String getPozycja()
     {
-        return x;
+        return "(" + x + ", " + y + ")";
     }
-    public double getY()
+
+    @Override
+    public String toString()
     {
-        return y;
+        return getPozycja();
     }
+
     public double odlegloscDo(Pozycja cel)
     {
-        double dx = cel.x - this.x; // ile w poziomie
-        double dy = cel.y - this.y; // ile w pionie
-        return Math.sqrt(dx * dx + dy * dy); //odleglosc do celu
+        double dx = cel.x - this.x;
+        double dy = cel.y - this.y;
+        return Math.sqrt(dx * dx + dy * dy);
     }
-    public boolean przesunWStrone(Pozycja cel, double krok)
+
+    public boolean przemiesc(double dt, double v, Pozycja cel) //sprawdzenie sensu
     {
-        double dystans = odlegloscDo(cel);
-        if (dystans <= krok) //zabezpieczenie zeby nie wyszlo poza
+        if (cel == null)
         {
-            aktualizujPozycje(cel.x - x, cel.y - y);
+            throw new IllegalArgumentException("Musisz gdzieś jechać");
+        }
+        if (dt < 0 || v < 0)
+        {
+            throw new IllegalArgumentException("To nie fizyka tylko auto, czas i prędkość ujemne nie istnieją");
+        }
+
+
+
+
+        double krok = v * dt;
+
+        if (odlegloscDo(cel) <= krok)
+        {
+            this.x = cel.x;
+            this.y = cel.y;
             return true;
         }
-        //kierunek do celu
 
+        else // o ile auto w góre a o ile w bok
+        {
+            // np. start (0,1) koniec x=3 y=5 krok = 1
+            double deltaX = (cel.x - x) / odlegloscDo(cel) * krok; // przemieszczenie = 3 / 5 * 1
+            double deltaY = (cel.y - y) / odlegloscDo(cel) * krok; // przemieszczenie = 4 / 5 * 1
+            aktualizujPozycje(deltaX, deltaY);
+            return false;
+        }
+    }
+
+    public double getX() { return x; }
+    public double getY() { return y; }
 }

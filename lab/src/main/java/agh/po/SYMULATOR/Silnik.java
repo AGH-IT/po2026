@@ -7,8 +7,8 @@ public class Silnik extends Komponent
 
     public Silnik(String nazwa, double waga, double cena, int maxObroty)
     {
-        super(nazwa, waga, cena);
-        this.maxObroty = maxObroty;
+        super(nazwa, waga, cena); // dziedziczone z komponentu
+        this.maxObroty = maxObroty; // tylko dla silnika
         this.obroty = 0;
     }
 
@@ -22,7 +22,7 @@ public class Silnik extends Komponent
         obroty = 0;
     }
 
-    public void zwiekszObroty()
+    public void zwiekszObroty500()
     {
         if (obroty > 0)
         {
@@ -30,7 +30,8 @@ public class Silnik extends Komponent
         }
     }
 
-    public void zmniejszObroty() {
+    public void zmniejszObroty500()
+    {
         if (obroty > 800)
         {
             obroty = Math.max(obroty - 500, 800);

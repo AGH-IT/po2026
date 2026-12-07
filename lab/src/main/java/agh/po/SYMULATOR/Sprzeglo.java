@@ -8,8 +8,16 @@ public class Sprzeglo extends Komponent
         super(nazwa, waga, cena);
         this.stanSprzegla = false;
     }
-
-    public void wcisnij() { stanSprzegla = true; }
-    public void zwolnij() { stanSprzegla = false; }
-    public boolean isWcisniete() { return stanSprzegla; }
+    public void wcisnij()
+    {
+        stanSprzegla = true;
+    }
+    public void zwolnij()
+    {
+        stanSprzegla = false;
+    }
+    public boolean isWcisniete()
+    {
+        return stanSprzegla;
+    }
 }
