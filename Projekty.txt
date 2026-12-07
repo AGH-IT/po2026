@@ -114,3 +114,7 @@ Kamil Gawęda, Jakub Czupryna
 
 52) Symulator Lotniska Kraków - Balice
 Wojciech Młynarczyk, Wojciech Trzyna
+
+53) System Obsługi Zgłoszeń Alarmowych i Zarządzania Jednostkami Ratunkowymi (Dispatch112): Lokalna aplikacja umożliwiająca użytkownikom tworzenie i monitorowanie zgłoszeń alarmowych,
+a dyspozytorom analizowanie zdarzeń, ustalanie priorytetów, przydzielanie odpowiednich jednostek ratunkowych oraz zarządzanie przebiegiem akcji.
+Andrzej Klimek, Cristian Święs
