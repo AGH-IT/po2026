@@ -16,24 +16,27 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="620.0" prefWidth="980.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane prefHeight="620.0" prefWidth="980.0"
+            fx:controller="agh.po.symulatorgui.SamochodController"
+            xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #f4f4f4; -fx-border-color: #d0d0d0; -fx-border-width: 0 0 1 0;" BorderPane.alignment="CENTER">
             <padding>
                 <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
             </padding>
             <children>
-                <Button fx:id="startButton" mnemonicParsing="false" text="Włącz" />
-                <Button fx:id="stopButton" mnemonicParsing="false" text="Wyłącz" />
+                <Button fx:id="startButton" mnemonicParsing="false" text="Włącz" onAction="#onStarButton"/>
+                <Button fx:id="stopButton" mnemonicParsing="false" text="Wyłącz" onAction="#onStopButton" />
                 <Separator orientation="VERTICAL" />
-                <Button fx:id="gearUpButton" mnemonicParsing="false" text="Bieg w górę" />
-                <Button fx:id="gearDownButton" mnemonicParsing="false" text="Bieg w dół" />
+                <Button fx:id="gearUpButton" mnemonicParsing="false" text="Bieg w górę" onAction="#onGearUp"/>
+                <Button fx:id="gearDownButton" mnemonicParsing="false" text="Bieg w dół" onAction="#onGearDown"/>
                 <Separator orientation="VERTICAL" />
-                <Button fx:id="accelerateButton" mnemonicParsing="false" text="Dodaj gazu" />
+                <Button fx:id="accelerateButton" mnemonicParsing="false" text="Dodaj gazu" onAction="#onAccelerate"/>
                 <Button fx:id="decelerateButton" mnemonicParsing="false" text="Ujmij gazu" />
                 <Separator orientation="VERTICAL" />
-                <Button fx:id="pressClutchButton" mnemonicParsing="false" text="Wciśnij sprzęgło" />
-                <Button fx:id="releaseClutchButton" mnemonicParsing="false" text="Zwolnij sprzęgło" />
+                <Button fx:id="pressClutchButton" mnemonicParsing="false" text="Wciśnij sprzęgło" onAction="#onPressClutch"/>
+                <Button fx:id="releaseClutchButton" mnemonicParsing="false" text="Zwolnij sprzęgło" onAction="#onReleaseClutch"/>
             </children>
         </HBox>
     </top>

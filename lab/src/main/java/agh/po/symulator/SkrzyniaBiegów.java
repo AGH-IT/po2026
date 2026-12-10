@@ -11,12 +11,12 @@ public class SkrzyniaBiegów extends Komponent{
         this.aktualnyBieg = 1;
         this.iloscBiegow = iloscBiegow;
     }
-    void zwiekszBieg(Sprzęgło car){
+    public void zwiekszBieg(Sprzęgło car){
         int up = aktualnyBieg + 1;
         if(up <= iloscBiegow && car.stanSprzegla )
             aktualnyBieg = up;
     }
-    void zmniejszBieg(Sprzęgło car){
+    public void zmniejszBieg(Sprzęgło car){
         int down = aktualnyBieg - 1;
         if(down > 1 && car.stanSprzegla)
             aktualnyBieg = down;

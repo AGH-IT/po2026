@@ -15,8 +15,17 @@ public class Silnik extends Komponent{
     void zatrzymaj(){
         obroty = 0;
     }
-    void zwieksz(){
+    public void zwieksz(){
+        if(obroty<MaxObroty){
+            obroty =+ 300;
+        }
 
     }
+    public void zmniejsz(){
+        if(obroty>1000){
+            obroty =- 300;
+        }
+    }
+
 
 }

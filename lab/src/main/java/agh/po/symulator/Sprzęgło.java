@@ -8,10 +8,10 @@ public class Sprzęgło extends Komponent{
         this.stanSprzegla = false;
     }
 
-    void wcisnij(){
+    public void wcisnij(){
         stanSprzegla = true;
     }
-    void zwolnij(){
+    public void zwolnij(){
         stanSprzegla = false;
     }
 
