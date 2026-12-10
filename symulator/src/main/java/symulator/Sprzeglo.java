@@ -1,19 +1,19 @@
 package symulator;
 
 public class Sprzeglo extends Komponent {
-    private boolean stanSprzęgła;
+    private boolean stanSprzegla;
 
     public Sprzeglo(String producent, String model) {
         super(producent, model);
-        this.stanSprzęgła = false;
+        this.stanSprzegla = false;
     }
     public void wcisnij() {
-        this.stanSprzęgła = true;
+        this.stanSprzegla = true;
     }
     public void zwolnij() {
-        this.stanSprzęgła = false;
+        this.stanSprzegla = false;
     }
-    public boolean isStanSprzęgła() {
-        return stanSprzęgła;
+    public boolean isStanSprzegla() {
+        return stanSprzegla;
     }
 }

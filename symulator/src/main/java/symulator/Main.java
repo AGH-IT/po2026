@@ -44,18 +44,18 @@ public class Main {
 
         samochod.wlacz();
         sprzeglo.wcisnij();
-        skrzynia.zwiększBieg();
-        skrzynia.zwiększBieg();
+        skrzynia.zwiekszBieg();
+        skrzynia.zwiekszBieg();
         skrzynia.zmniejszBieg();
         sprzeglo.zwolnij();
 
         System.out.println("SILNIK obroty " + silnik.getObroty() + " / " + silnik.getMaxObroty());
         System.out.println("AKTUALNY bieg " + skrzynia.getAktBieg() + ", POLOZENIE " + skrzynia.getAktPrzelozenie());
-        System.out.println("SPRZEGLO stan " + sprzeglo.isStanSprzęgła());
+        System.out.println("SPRZEGLO stan " + sprzeglo.isStanSprzegla());
 
-        silnik.zwiększObroty();
-        silnik.zwiększObroty();
-        silnik.zwiększObroty();
+        silnik.zwiekszObroty();
+        silnik.zwiekszObroty();
+        silnik.zwiekszObroty();
 
         Pozycja cel = new Pozycja(5.0, 4.0);
         samochod.jedzDo(cel);
@@ -65,7 +65,7 @@ public class Main {
             System.out.println("krok " + i + " pozycja: " + samochod.getAktPozycja().getPozycja());
         }
         try {
-            skrzynia.zwiększBieg();
+            skrzynia.zwiekszBieg();
         } catch (Exception e) {
             System.out.println("Wyjątek przy zmianie biegu bez sprzęgła: " + e.getMessage());
         }
