@@ -3,6 +3,9 @@ package agh.po.symulator;
 public class Samochód {
     private Silnik silnik;
     private SkrzyniaBiegów skrzynia;
+
+    private Sprzęgło sprzęgło;
+    private Pozycja pozycja;
     private Pozycja aktualnaPozycja;
     private boolean stan;
     private String nrRejest;
@@ -47,6 +50,13 @@ public class Samochód {
         return silnik.getWaga() + skrzynia.getWaga();
     }
 
+    public Silnik getSilnik() { return silnik; }
+    public SkrzyniaBiegów getSkrzynia() { return skrzynia; }
+    public Sprzęgło getSprzeglo() { return sprzęgło; }
+    public Pozycja getPozycja() { return pozycja; }
+
+
+
     public static void main(String[] args) {
         Sprzęgło sprzęgło = new Sprzęgło("sachs", "a", 8.5, 600.0);
         SkrzyniaBiegów skrzynia =  new SkrzyniaBiegów("ZF", "manual", 45.0, 3500.0, 6, sprzęgło);
@@ -76,5 +86,9 @@ public class Samochód {
         auto.wylacz();
         System.out.println("po wylaczeniu - obroty: " + auto.silnik.getObroty());
 
+    }
+
+    public Pozycja getAktualnaPozycja() {
+        return aktualnaPozycja;
     }
 }

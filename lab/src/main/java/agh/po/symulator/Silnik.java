@@ -23,14 +23,11 @@ public class Silnik extends Komponent {
         return obroty;
     }
 
-//    public void zmniejszObroty(){
-//        if (obroty > 0 && obroty + 500 <= maxObroty){
-//            obroty += 500;
-//        }
-//        else if (obroty > 0){
-//            obroty = maxObroty
- //       }
- //   }
+    public void zmniejszObroty(){
+        if(obroty >= 1300){
+            this.obroty -= 500;
+        }
+    }
 
     public void uruchom(){
         this.obroty = Math.min(800, maxObroty);

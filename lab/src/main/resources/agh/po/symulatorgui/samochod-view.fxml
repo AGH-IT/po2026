@@ -17,7 +17,10 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane prefHeight="600.0" prefWidth="1000.0"
+        fx:controller="agh.po.symulatorgui.SamochodController"
+        xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml">
     <!-- Lewy panel: zwijane sekcje ze statusem i sterowaniem -->
     <left>
         <ScrollPane fitToWidth="true" prefWidth="280.0" BorderPane.alignment="CENTER">
@@ -63,8 +66,8 @@
                                         </GridPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="startButton" mnemonicParsing="false" text="Włącz" />
-                                                <Button fx:id="stopButton" mnemonicParsing="false" text="Wyłącz" />
+                                                <Button fx:id="startButton" mnemonicParsing="false" onAction="#onStartButton" text="Włącz" />
+                                                <Button fx:id="stopButton" mnemonicParsing="false" onAction="#onStopButton" text="Wyłącz" />
                                             </children>
                                         </HBox>
                                     </children>
@@ -104,8 +107,8 @@
                                         </GridPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="gearUpButton" mnemonicParsing="false" text="Zwiększ bieg" />
-                                                <Button fx:id="gearDownButton" mnemonicParsing="false" text="Zmniejsz bieg" />
+                                                <Button fx:id="gearUpButton" mnemonicParsing="false" onAction="#onGearUpButton" text="Zwiększ bieg" />
+                                                <Button fx:id="gearDownButton" mnemonicParsing="false" onAction="#onGearDownButton" text="Zmniejsz bieg" />
                                             </children>
                                         </HBox>
                                     </children>
@@ -145,8 +148,8 @@
                                         </GridPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="increaseRpmButton" mnemonicParsing="false" text="Dodaj gazu" />
-                                                <Button fx:id="decreaseRpmButton" mnemonicParsing="false" text="Ujmij gazu" />
+                                                <Button fx:id="increaseRpmButton" mnemonicParsing="false" onAction="#onIncreaseRpmButton" text="Dodaj gazu" />
+                                                <Button fx:id="decreaseRpmButton" mnemonicParsing="false" onAction="#onDecreaseRpmButton" text="Ujmij gazu" />
                                             </children>
                                         </HBox>
                                     </children>
@@ -186,8 +189,8 @@
                                         </GridPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="pressClutchButton" mnemonicParsing="false" text="Naciśnij" />
-                                                <Button fx:id="releaseClutchButton" mnemonicParsing="false" text="Zwolnij" />
+                                                <Button fx:id="pressClutchButton" mnemonicParsing="false" onAction="#onPressClutchButton" text="Naciśnij" />
+                                                <Button fx:id="releaseClutchButton" mnemonicParsing="false" onAction="#onReleaseClutchButton" text="Zwolnij" />
                                             </children>
                                         </HBox>
                                     </children>

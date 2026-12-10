@@ -18,18 +18,26 @@ public class SkrzyniaBiegów extends Komponent {
 
     }
 
-    public void zwiekszBieg(){
-        if (aktualnyBieg < iloscBiegow && sprzeglo.czysprzeglo()){
-            aktualnyBieg++;
-            aktualnePrzelozenie = aktualnyBieg * 0.5;
+    public void zwiekszBieg() {
+        if (!sprzeglo.czysprzeglo()) {
+            throw new IllegalStateException("Wciśnij sprzęgło przed zmianą biegu!");
         }
+        if (aktualnyBieg >= iloscBiegow) {
+            throw new IllegalStateException("Osiągnięto maksymalny bieg (" + iloscBiegow + ")!");
+        }
+        aktualnyBieg++;
+        aktualnePrzelozenie = aktualnyBieg * 0.5;
     }
 
-    public void zmniejszBieg(){
-        if (aktualnyBieg > 0 && sprzeglo.czysprzeglo()) {
-            aktualnyBieg--;
-            aktualnePrzelozenie = aktualnyBieg * 0.5;
+    public void zmniejszBieg() {
+        if (!sprzeglo.czysprzeglo()) {
+            throw new IllegalStateException("Wciśnij sprzęgło przed zmianą biegu!");
         }
+        if (aktualnyBieg <= 0) {
+            throw new IllegalStateException("Skrzynia jest już na biegu jałowym (0)!");
+        }
+        aktualnyBieg--;
+        aktualnePrzelozenie = aktualnyBieg * 0.5;
     }
 
     public void zerujBieg() {
