@@ -1,4 +1,4 @@
-package agh.po.SYMULATOR;
+package agh.po.symulator;
 
 import org.junit.Test;
 import static org.junit.Assert.*;

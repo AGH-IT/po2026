@@ -1,4 +1,4 @@
-package agh.po.SYMULATOR;
+package agh.po.symulator;
 
 public class SkrzyniaBiegow extends Komponent // -1 wsteczny 0 luz
 {

@@ -1,4 +1,4 @@
-package agh.po.SYMULATOR;
+package agh.po.symulator;
 
 public class Samochod
 {
