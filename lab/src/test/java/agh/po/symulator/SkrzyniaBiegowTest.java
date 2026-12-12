@@ -18,13 +18,13 @@ public class SkrzyniaBiegowTest
     {
         Sprzeglo sprzeglo = new Sprzeglo("Sachs", 10, 800);
         SkrzyniaBiegow skrzynia = new SkrzyniaBiegow("ZF", 50, 3000, 5, sprzeglo);
-        assertEquals(0, skrzynia.getAktBieg());                 // na start luz
+        assertEquals(0, skrzynia.getAktBieg());
 
         sprzeglo.wcisnij();
         skrzynia.zwiekszBieg();
         skrzynia.zwiekszBieg();
         assertEquals(2, skrzynia.getAktBieg());
-        assertEquals(1.0, skrzynia.getAktPrzelozenie(), 0.0001); // 2 * 0.5
+        assertEquals(1.0, skrzynia.getAktPrzelozenie(), 0.0001);
     }
 
     @Test

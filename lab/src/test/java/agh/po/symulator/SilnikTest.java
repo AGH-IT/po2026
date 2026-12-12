@@ -9,13 +9,13 @@ public class SilnikTest
     public void uruchomIZatrzymaj()
     {
         Silnik s = new Silnik("V8", 200, 5000, 6000);
-        assertEquals(0, s.getObroty());      // przed uruchomieniem
+        assertEquals(0, s.getObroty());      // przed
 
         s.uruchom();
-        assertEquals(800, s.getObroty());    // po uruchomieniu
+        assertEquals(800, s.getObroty());    // po
 
         s.zatrzymaj();
-        assertEquals(0, s.getObroty());      // po zatrzymaniu
+        assertEquals(0, s.getObroty());      // zatrzymanie
     }
 
     @Test
@@ -23,12 +23,12 @@ public class SilnikTest
     {
         Silnik s = new Silnik("V8", 200, 5000, 2000);
         s.uruchom();
-        s.zwiekszObroty500();                // 1300
+        s.zwiekszObroty500();
         assertEquals(1300, s.getObroty());
-        s.zwiekszObroty500();                // 1800
-        s.zwiekszObroty500();                // 2300 -> obciete do 2000
+        s.zwiekszObroty500();
+        s.zwiekszObroty500();
         assertEquals(2000, s.getObroty());
-        s.zmniejszObroty500();               // 1500
+        s.zmniejszObroty500();
         assertEquals(1500, s.getObroty());
     }
 
@@ -38,7 +38,7 @@ public class SilnikTest
         Silnik s = new Silnik("V8", 200, 5000, 6000);
         s.zwiekszObroty500();
         assertEquals(0, s.getObroty());
-        assertEquals("V8", s.getNazwa());    // pola z Komponentu
+        assertEquals("V8", s.getNazwa());
         assertEquals(200, s.getWaga(), 0.0001);
     }
 }
