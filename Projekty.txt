@@ -120,3 +120,7 @@ a dyspozytorom analizowanie zdarzeń, ustalanie priorytetów, przydzielanie odpo
 Andrzej Klimek, Cristian Święs
 54) System zarządzania asortymentem sklepu odzieżowego - oferta produktów (kategorie, ceny), sala sprzedaży (sprzedaż produktów, ilość sztuk na sali, wysyłanie requestów na magazyn), stan magazynowy (lokalizacja towaru, uzupełnianie towaru na sklepie, restock magazynu).
 Jakub Gut, Szymon Mordziński
+
+System do prowadzenia ligi bowlingowej DMP (scoring, terminarz, tabele, panel, baza)
+Patryk Antosiak, Aleksandra Mierzejewska
+
