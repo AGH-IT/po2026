@@ -69,7 +69,7 @@ Bartosz Myśliwiec, Przemysław Pakuła
 29) System Generowania Losowych Lochów (Procedural Dungeon Generator): Algorytm generujący połączone pomieszczenia i korytarze, rozmieszczenie przeciwników/skarbów według reguł.
 Jakub Kłucjasz, Bartosz Skowroński
 30) Gra Logiczna Puzzle z Mechaniką Grawitacji (np. typu "2048" lub "Match-3"): Plansza z klockami, reguły łączenia/znikania, system punktacji i poziom trudności.
-
+Mateusz Janas,Beniamin Hager
 Kategoria D: Systemy specjalistyczne i domenowe (Idealne na diagramy przypadków użycia)
 
 31) System Zarządzania Laboratorium Badawczym: Rezerwacja aparatury, próbki i ich cykl życia (pobranie -> analiza -> archiwizacja), harmonogram badań.
