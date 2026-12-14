@@ -122,3 +122,5 @@ Andrzej Klimek, Cristian Święs
 Jakub Gut, Szymon Mordziński
 55) Symulator Kawiarni: Model obsługi zróżnicowanych profili klientów, komponowania napojów, zużycia składników i strategii pracy baristów w godzinach szczytu.
 Karolina Waga, Aleksandra Matus
+56) System Matchmakingu i Rankingu ELO: Kolejka graczy solo oraz party, dobieranie zbalansowanych drużyn 5v5, symulacja meczów na podstawie danych graczy z pliku CSV oraz aktualizacja rankingu i historii rozgrywek.
+Szymon Konik, Filip Słowik
