@@ -1,0 +1,22 @@
+@startuml
+actor Gracz
+participant "SilnikGry" as Engine
+participant "AktywnyGracz : Gracz" as Player
+participant "Talia" as Deck
+
+Gracz -> Engine : kupKarteZTawerny(indeks)
+activate Engine
+Engine -> Player : czyStacNaKarte(karta.getKoszt())
+activate Player
+Player --> Engine : true
+Engine -> Player : wydajZloto(karta.getKoszt())
+Engine -> Player : getTalia()
+Player -> Deck : dodajDoOdrzuconych(karta)
+activate Deck
+Deck --> Player : void
+deactivate Deck
+deactivate Player
+Engine -> Engine : uzupelnijTawerne()
+Engine --> Gracz : zaktualizowanyStanGry
+deactivate Engine
+@enduml
