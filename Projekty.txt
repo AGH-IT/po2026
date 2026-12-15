@@ -37,7 +37,7 @@ Szymon Maciaszek, Wit Dzikowski
 14) Mini Baza Danych typu Key-Value Store: Przechowywanie danych klucz-wartość z indeksowaniem, zapisem trwałym do pliku (Write-Ahead Log) i prostym językiem zapytań.
 
 15) System Kolejkowania Zadań (Task Scheduler): Kolejka zadań z priorytetami, pula wątków roboczych (worker threads) i obsługa zależności między zadaniami.
-
+Miłosz Karny 
 16) Symulator Systemu Plików: Struktura drzewa katalogów/plików w pamięci, operacje (utwórz, usuń, przenieś, prawa dostępu) i serializacja całej struktury do pliku.
 Bartosz Noworyta, Krzysztof Marchewka
 17) Silnik Reguł Biznesowych (Rule Engine): System ewaluujący konfigurowalny zestaw reguł (warunek -> akcja) nad strumieniem zdarzeń wejściowych.
