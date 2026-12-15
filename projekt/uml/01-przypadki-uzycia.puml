@@ -1,38 +1,20 @@
 @startuml
 left to right direction
+actor "Gracz" as P
 
-' TODO: zastąpcie "Użytkownik" właściwą nazwą aktora (np. Klient, Pracownik,
-' Administrator...) i dodajcie kolejnych aktorów, jeśli ich macie więcej.
-actor "Użytkownik" as User
-
-package "Nazwa waszej aplikacji" {
-
-    ' TODO: to są tylko przykładowe, generyczne przypadki użycia.
-    ' Zastąpcie je / dopiszcie własne, dopasowane do waszego tematu projektu.
-    usecase "Zaloguj się" as UC_Login
-    usecase "Przeglądaj dane" as UC_Browse
-    usecase "Dodaj nowy element" as UC_Add
-    usecase "Edytuj istniejący element" as UC_Edit
-    usecase "Usuń element" as UC_Delete
-
-    User --> UC_Login
-    User --> UC_Browse
-    User --> UC_Add
-    User --> UC_Edit
-    User --> UC_Delete
-
-    ' Przykład relacji <<include>> — UC_Add zawsze wymaga bycia zalogowanym.
-    UC_Add .> UC_Login : <<include>>
-    UC_Edit .> UC_Login : <<include>>
-    UC_Delete .> UC_Login : <<include>>
+rectangle "Gwint: Karczemny Deckbuilding" {
+  usecase "Rozpocznij grę" as UC1
+  usecase "Zagraj kartę z ręki na rząd" as UC2
+  usecase "Aktywuj zdolność specjalną karty" as UC3
+  usecase "Zrekrutuj kartę z Tawerny (Deckbuilding)" as UC4
+  usecase "Spasuj w aktualnej rundzie" as UC5
+  usecase "Zakończ turę (odrzuć rękę i dobierz 5)" as UC6
 }
 
-' Wskazówki:
-' - left to right direction układa aktorów po lewej, przypadki po prawej
-'   (czytelniejsze przy więcej niż 1 aktorze).
-' - <<include>> = przypadek ZAWSZE wywołuje inny jako swoją część.
-' - <<extend>> = przypadek OPCJONALNIE rozszerza inny, tylko w pewnych warunkach.
-' - Grupujcie powiązane przypadki użycia w podpakiety (package "Nazwa grupy" { ... }),
-'   jeśli macie ich więcej niż 5-6 — tak jak w materiale z zajęć (system biblioteczny).
-
+P --> UC1
+P --> UC2
+P --> UC4
+P --> UC5
+P --> UC6
+UC2 ..> UC3 : <<include>>
 @enduml

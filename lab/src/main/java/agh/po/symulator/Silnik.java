@@ -19,7 +19,6 @@ public class Silnik extends Komponent{
         if(obroty<MaxObroty){
             obroty =+ 300;
         }
-
     }
     public void zmniejsz(){
         if(obroty>1000){
