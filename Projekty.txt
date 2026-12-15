@@ -122,3 +122,4 @@ Andrzej Klimek, Cristian Święs
 Jakub Gut, Szymon Mordziński
 55) Symulator Kawiarni: Model obsługi zróżnicowanych profili klientów, komponowania napojów, zużycia składników i strategii pracy baristów w godzinach szczytu.
 Karolina Waga, Aleksandra Matus
+56) Artificial Life Simulator – symulator sztucznego życia i ewolucji - Piotr Misiaszek
