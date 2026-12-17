@@ -1,5 +1,8 @@
 package agh.po.symulator;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Samochód {
     private Silnik silnik;
     private SkrzyniaBiegów skrzynia;
@@ -22,16 +25,49 @@ public class Samochód {
     public void wlacz() {
         this.silnik.uruchom();
         this.stan = true;
+        notifyListeners();
     }
 
     public void wylacz() {
         this.silnik.zatrzymaj();
         this.stan = false;
+        notifyListeners();
+    }
+
+    public void zwiekszBieg() {
+        this.skrzynia.zwiekszBieg();
+        notifyListeners();
+    }
+
+    public void zmniejszBieg() {
+        this.skrzynia.zmniejszBieg();
+        notifyListeners();
+    }
+
+    public void zwiekszObroty() {
+        this.silnik.zwiekszObroty();
+        notifyListeners();
+    }
+
+    public void zmniejszObroty() {
+        this.silnik.zmniejszObroty();
+        notifyListeners();
+    }
+
+    public void wcisnijSprzeglo() {
+        this.skrzynia.getSprzeglo().wcisnij();
+        notifyListeners();
+    }
+
+    public void zwolnijSprzeglo() {
+        this.skrzynia.getSprzeglo().zwolnij();
+        notifyListeners();
     }
 
     public void jedzDo(Pozycja cel) {
         double dt = 1.0;
         this.aktualnaPozycja.przemiesc(dt, getAktPredkosc(), cel);
+        notifyListeners();
     }
 
     public double getAktPredkosc() {
@@ -85,5 +121,23 @@ public class Samochód {
 
         auto.wylacz();
         System.out.println("po wylaczeniu - obroty: " + auto.silnik.getObroty());
+    }
+
+    private final List<SamochodListener> listeners = new ArrayList<>();
+
+    public void addListener(SamochodListener l) {
+        if (!listeners.contains(l)) {
+            listeners.add(l);
+        }
+    }
+
+    public void removeListener(SamochodListener l) {
+        listeners.remove(l);
+    }
+
+    private void notifyListeners() {
+        for (SamochodListener l : listeners) {
+            l.update();
+        }
     }
 }

@@ -8,7 +8,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 
-public class SamochodController {
+public class SamochodController implements SamochodListener {
 
     @FXML private TextField modelTextField;
     @FXML private TextField registrationTextField;
@@ -48,6 +48,11 @@ public class SamochodController {
 
     @FXML private Button driveButton;
 
+    @Override
+    public void update() {
+        refresh();
+    }
+
     private Silnik silnik = new Silnik("kkk", "2.0 tdi", 120, 4500, 6500);
     private Sprzęgło sprzeglo = new Sprzęgło("kkk", "jednotarczowe", 12, 800);
     private SkrzyniaBiegów skrzynia = new SkrzyniaBiegów("kkk", "Manual 69", 45, 2500, 5, sprzeglo);
@@ -59,15 +64,13 @@ public class SamochodController {
     private void onDriveButton() {
         if (samochod == null) return;
         if (!samochod.isWlaczony() || samochod.getAktPredkosc() == 0) {
-            pokazBlad("Wlacz samochód, wrzuć bieg i dodaj gazu, żeby ruszyć!");
+            pokazBlad("wlacz samochód, wrzuć bieg i dodaj gazu żeby ruszyć");
             return;
         }
-
         Pozycja cel = new Pozycja(300, 200);
         for (int i = 0; i < 3; i++) {
             samochod.jedzDo(cel);
         }
-        refresh();
     }
 
     @FXML
@@ -76,11 +79,10 @@ public class SamochodController {
         samochody.remove(samochod);
         if (!samochody.isEmpty()) {
             carComboBox.getSelectionModel().selectFirst();
-            samochod = carComboBox.getSelectionModel().getSelectedItem();
+            ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
         } else {
-            samochod = null;
+            ustawAktywny(null);
         }
-        refresh();
     }
 
     @FXML
@@ -95,82 +97,67 @@ public class SamochodController {
 
         carComboBox.setItems(samochody);
 
-        carComboBox.setOnAction(event -> {
-            Samochód wybrany = carComboBox.getSelectionModel().getSelectedItem();
-            if (wybrany != null) {
-                samochod = wybrany;
-                refresh();
-            }
-        });
+        carComboBox.setOnAction(event ->
+                ustawAktywny(carComboBox.getSelectionModel().getSelectedItem()));
 
         carComboBox.getSelectionModel().selectFirst();
-        refresh();
+        ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
     }
 
     @FXML
     private void onStartButton() {
         if (samochod == null) return;
         samochod.wlacz();
-        refresh();
     }
 
     @FXML
     private void onStopButton() {
         if (samochod == null) return;
         samochod.wylacz();
-        refresh();
     }
 
     @FXML
     private void onGearUpButton() {
         if (samochod == null) return;
         try {
-            samochod.getSkrzynia().zwiekszBieg();
-            System.out.println("Bieg w górę: " + samochod.getSkrzynia().getAktBieg());
+            samochod.zwiekszBieg();
         } catch (Exception e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
 
     @FXML
     private void onGearDownButton() {
         if (samochod == null) return;
         try {
-            samochod.getSkrzynia().zmniejszBieg();
-            System.out.println("Bieg w dół: " + samochod.getSkrzynia().getAktBieg());
+            samochod.zmniejszBieg();
         } catch (Exception e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
 
     @FXML
     private void onIncreaseRpmButton() {
         if (samochod == null) return;
-        samochod.getSilnik().zwiekszObroty();
-        refresh();
+        samochod.zwiekszObroty();
     }
 
     @FXML
     private void onDecreaseRpmButton() {
         if (samochod == null) return;
-        samochod.getSilnik().zmniejszObroty();
-        refresh();
+        samochod.zmniejszObroty();
     }
 
     @FXML
     private void onPressClutchButton() {
         if (samochod == null) return;
-        samochod.getSkrzynia().getSprzeglo().wcisnij();
-        refresh();
+        samochod.wcisnijSprzeglo();
     }
 
     @FXML
     private void onReleaseClutchButton() {
         if (samochod == null) return;
-        samochod.getSkrzynia().getSprzeglo().zwolnij();
-        refresh();
+        samochod.zwolnijSprzeglo();
     }
 
     private void refresh() {
@@ -233,5 +220,16 @@ public class SamochodController {
         alert.setHeaderText(null);
         alert.setContentText(wiadomosc);
         alert.showAndWait();
+    }
+
+    private void ustawAktywny(Samochód nowy) {
+        if (samochod != null) {
+            samochod.removeListener(this);
+        }
+        samochod = nowy;
+        if (samochod != null) {
+            samochod.addListener(this);
+        }
+        refresh();
     }
 }
