@@ -215,7 +215,8 @@
                         <Label text="Samochód:" />
                         <ComboBox fx:id="carComboBox" prefWidth="200.0" />
                         <Button fx:id="addCarButton" mnemonicParsing="false" text="Dodaj nowy" />
-                        <Button fx:id="removeCarButton" mnemonicParsing="false" text="Usuń" />
+                        <Button fx:id="removeCarButton" onAction="#onRemoveCarButton" mnemonicParsing="false" text="Usuń" />
+                        <Button fx:id="driveButton" mnemonicParsing="false" onAction="#onDriveButton" text="Jedź do celu" />
                     </children>
                 </HBox>
 
