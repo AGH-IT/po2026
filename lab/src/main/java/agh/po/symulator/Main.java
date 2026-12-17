@@ -1,30 +1,37 @@
 package agh.po.symulator;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
+        Sprzeglo sprzeglo=new Sprzeglo("Sachs", "S100");
         Silnik silnik=new Silnik("Toyota", "1.8 VVT-i", 6500);
-        SkrzyniaBiegów skrzynia=new SkrzyniaBiegów("Aisin", "M6", 6);
-        Sprzęgło sprzęgło=new Sprzęgło("Sachs", "S100");
-        Pozycja pozycja=new Pozycja(0, 0);
-
-        Samochód auto=new Samochód(silnik, skrzynia, sprzęgło, pozycja);
+        SkrzyniaBiegow skrzynia=new SkrzyniaBiegow("Aisin", "M6", 6, sprzeglo);
+        Samochod auto=new Samochod("Corolla", "KR 12345", 1300, silnik, skrzynia, new Pozycja(0, 0));
         auto.wyswietlStan();
 
-        auto.włącz();
+        auto.wlacz();
+        try {
+            auto.zwiekszBieg();
+        } catch(Exception e) {
+            System.out.println("Blad: "+e.getMessage());
+        }
+
+        auto.wcisnijSprzeglo();
+        try {
+            auto.zwiekszBieg();
+        } catch(Exception e) {
+            System.out.println("Blad: "+e.getMessage());
+        }
+        auto.zwolnijSprzeglo();
+        for(int i=0;i<5;i++) {
+            auto.zwiekszObroty();
+        }
         auto.wyswietlStan();
 
-        auto.zwiększBieg();
-        auto.zwiększBieg();
-        auto.jedz(10, 5);
+        auto.jedzDo(100, 50);
+        for(int i=0;i<20;i++) {
+            Thread.sleep(100);
+            System.out.println("t="+(i+1)*100+" ms, pozycja: "+auto.getPozycja().getPozycja());
+        }
         auto.wyswietlStan();
-
-        auto.zmniejszBieg();
-        auto.wyswietlStan();
-
-        auto.wyłącz();
-        auto.wyswietlStan();
-
-        Samochód auto2=new Samochód();
-        auto2.wyswietlStan();
     }
 }

@@ -1,6 +1,7 @@
 package agh.po.symulator;
 
 public class Pozycja {
+    private static final double TOLERANCJA=0.001;
     private double x;
     private double y;
 
@@ -12,26 +13,33 @@ public class Pozycja {
         this.x=x;
         this.y=y;
     }
-    public void aktualizujPozycję(double deltaX, double deltaY) {
+    public void aktualizujPozycje(double deltaX, double deltaY) {
         x=x+deltaX;
         y=y+deltaY;
     }
 
-    public void przemiesc(double dt, double V, Pozycja cel){
+    public void przemiesc(double dt, double v, Pozycja cel){
         if (cel!=null){
             double odleglosc=Math.sqrt(Math.pow(cel.x-x, 2)+Math.pow(cel.y-y, 2));
-            if (odleglosc<=V*dt){
+            if (odleglosc<=v*dt){
                 x=cel.x;
                 y=cel.y;
             } else{
-                double dx=V*dt*(cel.x-x)/odleglosc;
-                double dy=V*dt*(cel.y-y)/odleglosc;
+                double dx=v*dt*(cel.x-x)/odleglosc;
+                double dy=v*dt*(cel.y-y)/odleglosc;
                 x=x+dx;
                 y=y+dy;
-
             }
         }
     }
+
+    public boolean czyRowna(Pozycja inna) {
+        if(inna==null) {
+            return false;
+        }
+        return Math.abs(x-inna.x)<TOLERANCJA&&Math.abs(y-inna.y)<TOLERANCJA;
+    }
+
     public double getX(){
         return x;
     }
@@ -40,8 +48,6 @@ public class Pozycja {
     }
 
     public String getPozycja() {
-        return "("+x+", "+y+")";
+        return "("+String.format("%.1f", x)+", "+String.format("%.1f", y)+")";
     }
 }
-
-
