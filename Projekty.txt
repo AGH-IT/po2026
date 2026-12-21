@@ -123,5 +123,5 @@ Andrzej Klimek, Cristian Święs
 Jakub Gut, Szymon Mordziński
 55) Symulator Kawiarni: Model obsługi zróżnicowanych profili klientów, komponowania napojów, zużycia składników i strategii pracy baristów w godzinach szczytu.
 Karolina Waga, Aleksandra Matus
-
+Artificial life simulator - symulacja życia i ewolucji 2d Piotr Misiaszek
 System do prowadzenia ligi bowlingowej DMP (scoring, terminarz, tabele, statystyki) - Patryk Antosiak, Aleksandra Mierzejewska
