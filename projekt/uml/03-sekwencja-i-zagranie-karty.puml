@@ -1,0 +1,24 @@
+@startuml
+actor Gracz
+participant "SilnikGry" as Engine
+participant "PlanszaGracza" as Board
+participant "KartaJednostki" as Card
+participant "EfektWiezi" as Effect
+
+Gracz -> Engine : zagrajKarteZReki(indeksKarty)
+activate Engine
+Engine -> Board : polozKarte(karta)
+activate Board
+Board --> Engine : void
+deactivate Board
+Engine -> Card : aktywujEfekt(silnik, aktywnyGracz)
+activate Card
+Card -> Effect : wykonaj(silnik, aktywnyGracz, karta)
+activate Effect
+Effect -> Board : pobierzRzad(karta.getTypRzedu())
+Effect -> Card : ustawMnoznik(2)
+deactivate Effect
+deactivate Card
+Engine --> Gracz : przeliczPunkty()
+deactivate Engine
+@enduml
